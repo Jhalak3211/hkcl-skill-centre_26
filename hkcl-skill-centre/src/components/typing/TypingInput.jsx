@@ -1,4 +1,3 @@
-import { RotateCcw } from 'lucide-react';
 import Button from '../Button.jsx';
 
 export default function TypingInput({
@@ -11,24 +10,16 @@ export default function TypingInput({
 }) {
   const statusHelper =
     status === 'idle'
-      ? 'Start typing above—the timer begins automatically on your first keystroke.'
+      ? 'Start typing to begin the timer.'
       : status === 'running'
-        ? 'Test in progress. Use Backspace to fix mistakes.'
-        : 'Test completed. View your performance summary below.';
+        ? 'Test in progress. Backspace is enabled.'
+        : 'Test completed.';
 
   return (
-    <div className="glass-card rounded-2xl p-5 sm:p-6">
-      <div className="mb-2.5 flex items-center justify-between gap-3">
-        <label
-          htmlFor="typing-test-input"
-          className="text-sm font-semibold text-brand-950"
-        >
-          Your Typing Area
-        </label>
-        <span className="text-xs font-medium text-slate-500">
-          {value.length} {value.length === 1 ? 'character' : 'characters'} typed
-        </span>
-      </div>
+    <div>
+      <label htmlFor="typing-test-input" className="sr-only">
+        Typing test input
+      </label>
 
       <textarea
         ref={inputRef}
@@ -44,14 +35,16 @@ export default function TypingInput({
         autoCapitalize="off"
         placeholder={
           disabled
-            ? 'Time is up! Click Try Again to start a new test.'
+            ? 'Time is up.'
             : 'Click here and start typing the passage above...'
         }
-        className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 font-mono text-base leading-relaxed text-brand-950 placeholder:font-sans placeholder:text-slate-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-3 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+        className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-base leading-relaxed text-brand-950 placeholder:font-sans placeholder:text-slate-400 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
       />
 
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-600">{statusHelper}</p>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-600">
+          {statusHelper} ({value.length} {value.length === 1 ? 'char' : 'chars'})
+        </p>
 
         <Button
           variant="secondary"
@@ -59,7 +52,6 @@ export default function TypingInput({
           onClick={onRestart}
           className="shrink-0"
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
           Restart Test
         </Button>
       </div>

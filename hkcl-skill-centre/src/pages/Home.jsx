@@ -200,13 +200,14 @@ export default function Home() {
                 <h3 className="font-display text-lg font-semibold text-brand-950">
                   Ten sectors
                 </h3>
-                <ul className="mt-3 flex flex-wrap gap-2">
+                <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
                   {hcocSectors.map((sector) => (
                     <li
                       key={sector}
-                      className="rounded-full border border-brand-200/90 bg-white/80 px-3.5 py-1.5 text-sm font-medium text-brand-800 backdrop-blur-xs transition-all duration-200 hover:scale-[1.02] hover:border-brand-400 hover:bg-white"
+                      className="flex items-center gap-2.5 text-sm font-medium text-brand-900"
                     >
-                      {sector}
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" aria-hidden="true" />
+                      <span>{sector}</span>
                     </li>
                   ))}
                 </ul>

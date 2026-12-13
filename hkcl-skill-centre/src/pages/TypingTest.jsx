@@ -111,10 +111,10 @@ export default function TypingTest() {
         description="Practice and measure your English typing speed (WPM) and accuracy with the HKCL Skill Centre Typing Speed Test."
       />
 
-      <TypingTestHeader />
+      <section className="bg-white py-6 sm:py-8">
+        <Container className="max-w-4xl space-y-4 sm:space-y-5">
+          <TypingTestHeader />
 
-      <section className="py-8 sm:py-12">
-        <Container className="space-y-6">
           {status === 'finished' ? (
             <TypingResult
               stats={stats}

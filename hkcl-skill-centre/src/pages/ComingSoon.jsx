@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, MessageCircle, Phone, ArrowLeft, ExternalLink, ShieldAlert } from 'lucide-react';
+import { MessageCircle, Phone, ArrowLeft, ExternalLink, ShieldAlert } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
 import Button from '../components/Button.jsx';
@@ -25,14 +25,8 @@ export default function ComingSoon() {
       <section className="relative overflow-hidden py-16 sm:py-24">
         <Container className="max-w-3xl">
           <FadeIn className="text-center">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-1.5 text-xs font-semibold text-orange-800 shadow-xs">
-              <Clock className="h-3.5 w-3.5 animate-pulse text-orange-600" aria-hidden="true" />
-              <span>Under Active Development</span>
-            </div>
-
             {/* Title */}
-            <h1 className="mt-5 text-3xl font-bold tracking-tight text-brand-950 sm:text-5xl">
+            <h1 className="text-3xl font-bold tracking-tight text-brand-950 sm:text-5xl">
               Student Portal Coming Soon
             </h1>
 

@@ -1,4 +1,3 @@
-import { Timer, Gauge, Target, CheckCircle2, AlertCircle } from 'lucide-react';
 import { formatTime } from '../../utils/typingUtils.js';
 
 export default function TypingStats({
@@ -13,41 +12,29 @@ export default function TypingStats({
 
   const items = [
     {
-      label: 'Time Remaining',
+      label: 'Time Left',
       value: formatTime(timeLeft),
-      icon: Timer,
-      tone: isLowTime
-        ? 'border-rose-200 bg-rose-50/80 text-rose-700'
-        : 'border-brand-100 bg-white/90 text-brand-950',
-      iconColor: isLowTime ? 'text-rose-600' : 'text-brand-600',
+      valueClass: isLowTime ? 'text-rose-600' : 'text-brand-950',
     },
     {
-      label: 'Live WPM',
+      label: 'WPM',
       value: String(wpm),
-      icon: Gauge,
-      tone: 'border-brand-100 bg-white/90 text-brand-950',
-      iconColor: 'text-brand-600',
+      valueClass: 'text-brand-950',
     },
     {
       label: 'Accuracy',
       value: `${accuracy}%`,
-      icon: Target,
-      tone: 'border-brand-100 bg-white/90 text-brand-950',
-      iconColor: 'text-brand-600',
+      valueClass: 'text-brand-950',
     },
     {
-      label: 'Correct Chars',
+      label: 'Correct',
       value: String(correctChars),
-      icon: CheckCircle2,
-      tone: 'border-emerald-200/80 bg-emerald-50/50 text-emerald-900',
-      iconColor: 'text-emerald-600',
+      valueClass: 'text-emerald-700',
     },
     {
-      label: 'Incorrect Chars',
+      label: 'Incorrect',
       value: String(incorrectChars),
-      icon: AlertCircle,
-      tone: 'border-rose-200/80 bg-rose-50/50 text-rose-900',
-      iconColor: 'text-rose-600',
+      valueClass: 'text-rose-700',
     },
   ];
 
@@ -55,25 +42,16 @@ export default function TypingStats({
     <div
       aria-live="polite"
       aria-label="Live typing statistics"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+      className="grid grid-cols-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-5 sm:divide-x sm:divide-y-0"
     >
-      {items.map((item) => {
-        const Icon = item.icon;
-        return (
-          <div
-            key={item.label}
-            className={`rounded-2xl border p-4 shadow-xs transition-colors ${item.tone}`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-600">{item.label}</span>
-              <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} aria-hidden="true" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
-              {item.value}
-            </p>
-          </div>
-        );
-      })}
+      {items.map((item) => (
+        <div key={item.label} className="px-4 py-3">
+          <p className="text-xs font-medium text-slate-500">{item.label}</p>
+          <p className={`mt-0.5 text-xl font-bold tabular-nums sm:text-2xl ${item.valueClass}`}>
+            {item.value}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }

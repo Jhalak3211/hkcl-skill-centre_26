@@ -90,10 +90,10 @@ export default function CourseDetails() {
                 </li>
               </ol>
             </nav>
-            <p className="mt-5 inline-flex rounded-full border border-brand-200/80 bg-white/90 px-3 py-1 text-xs font-medium text-brand-800 shadow-xs backdrop-blur-md">
+            <p className="mt-5 text-sm font-medium text-brand-700">
               {getCategoryLabel(course)}
             </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-brand-950 sm:text-4xl lg:text-5xl">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-brand-950 sm:text-4xl lg:text-5xl">
               {course.name}
             </h1>
             {course.subtitle && <p className="mt-2 text-lg text-slate-600">{course.subtitle}</p>}

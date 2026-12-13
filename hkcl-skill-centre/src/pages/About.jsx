@@ -66,10 +66,6 @@ export default function About() {
 
       {/* Left column: heading and feature highlights */}
       <div>
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-orange-600">
-          About our centre
-        </p>
-
         <SectionHeading
           id="who-title"
           title="What the centre does"

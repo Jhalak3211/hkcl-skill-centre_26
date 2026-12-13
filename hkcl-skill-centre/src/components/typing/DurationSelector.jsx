@@ -1,28 +1,9 @@
-import { Clock } from 'lucide-react';
 import { DURATION_OPTIONS } from '../../utils/typingUtils.js';
 
-export default function DurationSelector({
-  selectedDuration,
-  onSelectDuration,
-  highlight = false,
-}) {
+export default function DurationSelector({ selectedDuration, onSelectDuration }) {
   return (
-    <div
-      className={`flex flex-col gap-3 rounded-2xl border bg-white/90 p-4 shadow-xs transition-colors sm:flex-row sm:items-center sm:justify-between ${
-        highlight ? 'border-brand-400 ring-2 ring-brand-500/20' : 'border-brand-100'
-      }`}
-    >
-      <div className="flex items-center gap-2.5 text-sm font-semibold text-brand-950">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-          <Clock className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="leading-tight">Test Duration</p>
-          <p className="text-xs font-normal text-slate-500">
-            Select a timer length before or between attempts
-          </p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <span className="text-sm font-medium text-slate-700">Duration</span>
 
       <div
         role="group"
@@ -37,10 +18,10 @@ export default function DurationSelector({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelectDuration(option.seconds)}
-              className={`min-h-10 cursor-pointer rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
+              className={`min-h-9 cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
                 isSelected
-                  ? 'bg-brand-700 text-white shadow-xs'
-                  : 'border border-slate-200 bg-slate-50/80 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900'
+                  ? 'bg-brand-700 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-slate-50 hover:text-brand-900'
               }`}
             >
               {option.label}

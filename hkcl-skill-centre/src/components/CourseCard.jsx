@@ -34,7 +34,7 @@ export default function CourseCard({ course, variant = 'default', headingLevel: 
       }`}
     >
       {showCategory && (
-        <p className="mb-3 inline-flex w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 transition-colors group-hover:bg-brand-100/80">
+        <p className="mb-1.5 text-xs font-medium text-brand-700">
           {getCategoryLabel(course)}
         </p>
       )}

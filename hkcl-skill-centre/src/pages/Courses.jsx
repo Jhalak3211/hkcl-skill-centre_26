@@ -213,10 +213,6 @@ export default function Courses() {
       <section className="border-b border-brand-100 bg-slate-50">
         <Container className="py-10 sm:py-14">
           <FadeIn>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-orange-600">
-              Learn. Practise. Grow.
-            </p>
-
             <SectionHeading
               as="h1"
               size="lg"
@@ -298,7 +294,7 @@ export default function Courses() {
                         {group.label}
                       </h3>
 
-                      <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                      <span className="shrink-0 text-xs font-medium text-slate-500">
                         {total} {total === 1 ? 'course' : 'courses'}
                       </span>
                     </div>

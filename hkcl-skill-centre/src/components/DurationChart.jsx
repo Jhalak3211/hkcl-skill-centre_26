@@ -25,13 +25,10 @@ export default function DurationChart() {
       />
 
       <div className="on-dark relative rounded-[1.75rem] border border-white/15 bg-gradient-to-b from-brand-900 to-brand-950 p-6 text-white shadow-2xl shadow-brand-950/30 sm:p-8 backdrop-blur-xs">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-xl font-semibold sm:text-2xl">HS-CIT at a glance</h2>
-          <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-accent-300">
-            Certified
-          </span>
-        </div>
-        <p className="mt-1 text-sm text-brand-200">Bar length shows how long each programme runs.</p>
+        <h2 className="font-display text-xl font-semibold sm:text-2xl">HS-CIT at a glance</h2>
+        <p className="mt-1 text-sm text-brand-200">
+          Certified programmes — bar length shows how long each programme runs.
+        </p>
 
         <ul className="mt-6 space-y-4">
           {rows.map((course, index) => (
