@@ -6,6 +6,7 @@ export default function TypingStats({
   accuracy,
   correctChars,
   incorrectChars,
+  targetWpm,
   status,
 }) {
   const isLowTime = status === 'running' && timeLeft <= 10;
@@ -19,7 +20,12 @@ export default function TypingStats({
     {
       label: 'WPM',
       value: String(wpm),
-      valueClass: 'text-brand-950',
+      valueClass: targetWpm && wpm >= targetWpm ? 'text-emerald-700' : 'text-brand-950',
+    },
+    {
+      label: 'Target',
+      value: `${targetWpm} WPM`,
+      valueClass: 'text-brand-700',
     },
     {
       label: 'Accuracy',
@@ -42,7 +48,7 @@ export default function TypingStats({
     <div
       aria-live="polite"
       aria-label="Live typing statistics"
-      className="grid grid-cols-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-5 sm:divide-x sm:divide-y-0"
+      className="grid grid-cols-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-3 lg:grid-cols-6 sm:divide-x lg:divide-y-0"
     >
       {items.map((item) => (
         <div key={item.label} className="px-4 py-3">

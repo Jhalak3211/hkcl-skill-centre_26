@@ -12,6 +12,12 @@ export const DURATION_OPTIONS = [
 
 export const DEFAULT_DURATION_SECONDS = 60;
 
+export const TARGET_WPM_OPTIONS = [20, 25, 30, 35, 40, 50];
+export const DEFAULT_TARGET_WPM = 30;
+export const TARGET_ACCURACY = 95;
+export const MIN_CUSTOM_TARGET_WPM = 10;
+export const MAX_CUSTOM_TARGET_WPM = 150;
+
 /**
  * Curated passages using standard QWERTY keyboard characters (ASCII punctuation only)
  * tailored for computer skill centre learners and office-readiness practice.
@@ -80,11 +86,18 @@ export function calculateTypingStats({ passage, typedText, durationSeconds, time
       ? Math.max(0, Math.round(correctChars / 5 / elapsedMinutes))
       : 0;
 
+  const rawWpm =
+    elapsedSeconds > 0 && totalTyped > 0
+      ? Math.max(0, Math.round(totalTyped / 5 / elapsedMinutes))
+      : 0;
+
   const accuracy =
     totalTyped > 0 ? Math.round((correctChars / totalTyped) * 1000) / 10 : 0;
 
   return {
     wpm,
+    rawWpm,
+    grossWpm: rawWpm,
     accuracy,
     correctChars,
     incorrectChars,
@@ -93,6 +106,99 @@ export function calculateTypingStats({ passage, typedText, durationSeconds, time
     durationSeconds,
     elapsedSeconds,
   };
+}
+
+/**
+ * Compares achieved WPM and accuracy against the selected practice target.
+ */
+export function calculateTargetComparison({
+  wpm,
+  accuracy,
+  targetWpm,
+  targetAccuracy = TARGET_ACCURACY,
+}) {
+  const safeTargetWpm = Math.max(MIN_CUSTOM_TARGET_WPM, Number(targetWpm) || DEFAULT_TARGET_WPM);
+  const wpmAchieved = wpm >= safeTargetWpm;
+  const accuracyAchieved = accuracy >= targetAccuracy;
+  const speedImprovementRequired = Math.max(0, safeTargetWpm - wpm);
+  const accuracyImprovementRequired = Math.max(
+    0,
+    Math.round((targetAccuracy - accuracy) * 10) / 10
+  );
+
+  return {
+    targetWpm: safeTargetWpm,
+    targetAccuracy,
+    wpmAchieved,
+    accuracyAchieved,
+    targetAchieved: wpmAchieved && accuracyAchieved,
+    speedImprovementRequired,
+    accuracyImprovementRequired,
+    wpmDelta: wpm - safeTargetWpm,
+  };
+}
+
+/**
+ * Finds the most frequently mistyped expected characters from the completed input.
+ */
+export function analyzeCharacterErrors(passage, typedText, limit = 6) {
+  const counts = new Map();
+  let totalErrors = 0;
+
+  for (let i = 0; i < typedText.length; i += 1) {
+    const expected = passage[i];
+    if (expected !== undefined && typedText[i] !== expected) {
+      totalErrors += 1;
+      counts.set(expected, (counts.get(expected) || 0) + 1);
+    }
+  }
+
+  const topMistyped = Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([char, count]) => ({
+      char,
+      displayChar: char === ' ' ? 'Space' : char,
+      count,
+      share: totalErrors > 0 ? Math.round((count / totalErrors) * 100) : 0,
+    }));
+
+  return {
+    totalErrors,
+    topMistyped,
+  };
+}
+
+/**
+ * Downsamples a per-second typing history array to at most `maxPoints` entries
+ * while always preserving the first and last recorded points and aggregating
+ * any error bursts within each bucket.
+ */
+export function downsampleHistory(history, maxPoints = 60) {
+  if (!Array.isArray(history) || history.length === 0) return [];
+  if (history.length <= maxPoints) return history;
+
+  const result = [];
+  const step = (history.length - 1) / (maxPoints - 1);
+
+  for (let i = 0; i < maxPoints; i += 1) {
+    const startIdx = i === 0 ? 0 : Math.floor((i - 0.5) * step) + 1;
+    const endIdx = i === maxPoints - 1 ? history.length - 1 : Math.floor((i + 0.5) * step);
+    const sampleIdx = Math.min(history.length - 1, Math.round(i * step));
+    const point = history[sampleIdx];
+
+    let bucketErrors = 0;
+    for (let j = Math.max(0, startIdx); j <= Math.min(history.length - 1, endIdx); j += 1) {
+      bucketErrors += history[j].newErrors || 0;
+    }
+
+    result.push({
+      ...point,
+      newErrors: bucketErrors,
+    });
+  }
+
+  return result;
 }
 
 /**

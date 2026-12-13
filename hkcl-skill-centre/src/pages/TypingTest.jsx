@@ -3,25 +3,44 @@ import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
 import TypingTestHeader from '../components/typing/TypingTestHeader.jsx';
 import DurationSelector from '../components/typing/DurationSelector.jsx';
+import TargetWpmSelector from '../components/typing/TargetWpmSelector.jsx';
 import TypingStats from '../components/typing/TypingStats.jsx';
 import TypingPassage from '../components/typing/TypingPassage.jsx';
 import TypingInput from '../components/typing/TypingInput.jsx';
 import TypingResult from '../components/typing/TypingResult.jsx';
+import PracticeHistory from '../components/typing/PracticeHistory.jsx';
 import {
   DEFAULT_DURATION_SECONDS,
+  DEFAULT_TARGET_WPM,
+  analyzeCharacterErrors,
+  calculateTargetComparison,
   calculateTypingStats,
   getRandomPassage,
 } from '../utils/typingUtils.js';
+import {
+  clearPracticeHistory,
+  loadPracticeHistory,
+  savePracticeResult,
+} from '../utils/typingHistory.js';
 
 export default function TypingTest() {
   const [durationSeconds, setDurationSeconds] = useState(DEFAULT_DURATION_SECONDS);
+  const [targetWpm, setTargetWpm] = useState(DEFAULT_TARGET_WPM);
   const [timeLeft, setTimeLeft] = useState(DEFAULT_DURATION_SECONDS);
   const [passage, setPassage] = useState(() => getRandomPassage());
   const [typedText, setTypedText] = useState('');
   const [status, setStatus] = useState('idle'); // 'idle' | 'running' | 'finished'
+  const [history, setHistory] = useState([]);
+  const [practiceHistory, setPracticeHistory] = useState(() => loadPracticeHistory());
 
   const lastBasePassageRef = useRef(passage);
   const inputRef = useRef(null);
+  const latestInputRef = useRef({ passage, typedText });
+  const savedRunRef = useRef(false);
+
+  useEffect(() => {
+    latestInputRef.current = { passage, typedText };
+  }, [passage, typedText]);
 
   // Single countdown interval while test is running; cleaned up automatically.
   useEffect(() => {
@@ -40,6 +59,43 @@ export default function TypingTest() {
     return () => window.clearInterval(intervalId);
   }, [status]);
 
+  // Capture a per-second performance snapshot for the result charts.
+  useEffect(() => {
+    if (status !== 'running' && status !== 'finished') return;
+
+    const elapsed = durationSeconds - timeLeft;
+    if (elapsed <= 0) return;
+
+    const { passage: currentPassage, typedText: currentTyped } = latestInputRef.current;
+    const snapshot = calculateTypingStats({
+      passage: currentPassage,
+      typedText: currentTyped,
+      durationSeconds,
+      timeLeft,
+    });
+
+    setHistory((prev) => {
+      if (prev.length > 0 && prev[prev.length - 1].second >= elapsed) {
+        return prev;
+      }
+      const prevIncorrect = prev.length > 0 ? prev[prev.length - 1].incorrectChars : 0;
+      const newErrors = Math.max(0, snapshot.incorrectChars - prevIncorrect);
+      return [
+        ...prev,
+        {
+          second: elapsed,
+          wpm: snapshot.wpm,
+          rawWpm: snapshot.rawWpm,
+          accuracy: snapshot.accuracy,
+          correctChars: snapshot.correctChars,
+          incorrectChars: snapshot.incorrectChars,
+          totalTyped: snapshot.totalTyped,
+          newErrors,
+        },
+      ];
+    });
+  }, [timeLeft, status, durationSeconds]);
+
   const focusInput = useCallback(() => {
     window.requestAnimationFrame(() => {
       inputRef.current?.focus();
@@ -56,6 +112,8 @@ export default function TypingTest() {
       setPassage(freshPassage);
       setTypedText('');
       setStatus('idle');
+      setHistory([]);
+      savedRunRef.current = false;
 
       if (shouldFocus) {
         focusInput();
@@ -103,6 +161,45 @@ export default function TypingTest() {
     [passage, typedText, durationSeconds, timeLeft]
   );
 
+  const targetComparison = useMemo(
+    () =>
+      calculateTargetComparison({
+        wpm: stats.wpm,
+        accuracy: stats.accuracy,
+        targetWpm,
+      }),
+    [stats.wpm, stats.accuracy, targetWpm]
+  );
+
+  const errorAnalysis = useMemo(
+    () => (status === 'finished' ? analyzeCharacterErrors(passage, typedText) : { totalErrors: 0, topMistyped: [] }),
+    [status, passage, typedText]
+  );
+
+  // Persist completed practice sessions to localStorage once per test.
+  useEffect(() => {
+    if (status !== 'finished' || savedRunRef.current) return;
+    savedRunRef.current = true;
+
+    if (stats.totalTyped === 0) return;
+
+    const updated = savePracticeResult({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      date: new Date().toISOString(),
+      durationSeconds: stats.durationSeconds,
+      wpm: stats.wpm,
+      grossWpm: stats.grossWpm,
+      accuracy: stats.accuracy,
+      targetWpm,
+      targetAchieved: targetComparison.targetAchieved,
+    });
+    setPracticeHistory(updated);
+  }, [status, stats, targetWpm, targetComparison.targetAchieved]);
+
+  const handleClearPracticeHistory = useCallback(() => {
+    setPracticeHistory(clearPracticeHistory());
+  }, []);
+
   return (
     <>
       <Seo
@@ -118,16 +215,28 @@ export default function TypingTest() {
           {status === 'finished' ? (
             <TypingResult
               stats={stats}
+              history={history}
+              targetComparison={targetComparison}
+              errorAnalysis={errorAnalysis}
               onTryAgain={() => resetTest(durationSeconds, { shouldFocus: true })}
               onChangeDuration={(seconds) => resetTest(seconds, { shouldFocus: true })}
               onBackToTest={() => resetTest(durationSeconds, { shouldFocus: true })}
             />
           ) : (
             <>
-              <DurationSelector
-                selectedDuration={durationSeconds}
-                onSelectDuration={handleSelectDuration}
-              />
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <DurationSelector
+                  selectedDuration={durationSeconds}
+                  onSelectDuration={handleSelectDuration}
+                />
+                <div className="border-t border-slate-200 pt-3">
+                  <TargetWpmSelector
+                    targetWpm={targetWpm}
+                    onSelectTargetWpm={setTargetWpm}
+                    disabled={status === 'running'}
+                  />
+                </div>
+              </div>
 
               <TypingStats
                 timeLeft={timeLeft}
@@ -135,6 +244,7 @@ export default function TypingTest() {
                 accuracy={stats.accuracy}
                 correctChars={stats.correctChars}
                 incorrectChars={stats.incorrectChars}
+                targetWpm={targetWpm}
                 status={status}
               />
 
@@ -155,6 +265,11 @@ export default function TypingTest() {
               />
             </>
           )}
+
+          <PracticeHistory
+            entries={practiceHistory}
+            onClearHistory={handleClearPracticeHistory}
+          />
         </Container>
       </section>
     </>
