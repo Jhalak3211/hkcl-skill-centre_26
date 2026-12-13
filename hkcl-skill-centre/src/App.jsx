@@ -14,6 +14,7 @@ import Contact from './pages/Contact.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Gallery from './pages/Gallery.jsx';
+import TypingTest from './pages/TypingTest.jsx';
 
 export default function App() {
   const location = useLocation();
@@ -47,6 +48,7 @@ export default function App() {
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:slug" element={<CourseDetails />} />
+            <Route path="/typing-test" element={<TypingTest />} />
             <Route path="/contact" element={<Contact />} />
 
             {/* Task 9 & 12: Redirect every Apply Now, Admission & Payment CTA to Contact */}
