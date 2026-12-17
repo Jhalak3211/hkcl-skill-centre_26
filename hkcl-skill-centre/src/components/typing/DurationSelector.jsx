@@ -1,9 +1,13 @@
 import { DURATION_OPTIONS } from '../../utils/typingUtils.js';
 
-export default function DurationSelector({ selectedDuration, onSelectDuration }) {
+export default function DurationSelector({
+  selectedDuration,
+  onSelectDuration,
+  disabled = false,
+}) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <span className="text-sm font-medium text-slate-700">Duration</span>
+      <span className="text-sm font-semibold text-[#252E30]">Duration</span>
 
       <div
         role="group"
@@ -16,12 +20,13 @@ export default function DurationSelector({ selectedDuration, onSelectDuration })
             <button
               key={option.seconds}
               type="button"
+              disabled={disabled}
               aria-pressed={isSelected}
               onClick={() => onSelectDuration(option.seconds)}
-              className={`min-h-9 cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
+              className={`min-h-9 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
                 isSelected
-                  ? 'bg-brand-700 text-white'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-slate-50 hover:text-brand-900'
+                  ? 'bg-[#236B79] text-[#FAF7F3]'
+                  : 'border border-[#252E30]/18 bg-white text-[#252E30] hover:border-[#252E30]/40 hover:bg-[#FAF7F3]'
               }`}
             >
               {option.label}

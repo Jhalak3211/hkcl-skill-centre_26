@@ -13,6 +13,7 @@ import {
   verifyStaffPayment,
   rejectStaffPayment,
 } from '../controllers/paymentController.js';
+import { listEnquiries } from '../controllers/enquiryController.js';
 import { requireStaffAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -22,6 +23,7 @@ router.use(requireStaffAuth);
 
 // Overview metrics & application listing
 router.get('/overview', getStaffOverview);
+router.get('/enquiries', listEnquiries);
 router.get('/applications/:id', getStaffApplicationById);
 
 // Document review decisions

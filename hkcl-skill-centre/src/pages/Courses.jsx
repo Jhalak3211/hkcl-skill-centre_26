@@ -1,120 +1,168 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Search,
-  Monitor,
-  BriefcaseBusiness,
-  Keyboard,
-  BookOpen,
   ArrowRight,
-  ArrowLeft,
-  ArrowDown,
-  Layers3,
+  BriefcaseBusiness,
+  Code2,
+  Keyboard,
+  Monitor,
+  Palette,
+  Search,
 } from 'lucide-react';
 
 import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
 import Button from '../components/Button.jsx';
-import SectionHeading from '../components/SectionHeading.jsx';
 import CourseCard from '../components/CourseCard.jsx';
 import {
-  ScrollReveal,
-  StaggerReveal,
-  StaggerItem,
+  CourseTrackIllustration,
+  SyllabusStudyIllustration,
+} from '../components/EditorialIllustrations.jsx';
+import {
   OverlapSection,
+  ScrollReveal,
+  StaggerItem,
+  StaggerReveal,
+  StickyVisualSection,
 } from '../components/MotionReveal.jsx';
-import { categories, courses, displayGroups } from '../data/courses.js';
-import { CourseTrackIllustration } from '../components/EditorialIllustrations.jsx';
+import { useEnquiryModal } from '../context/EnquiryContext.jsx';
+import { categories, courses, displayGroups, getCourseBySlug } from '../data/courses.js';
+import { getDurationText, getFeeText } from '../utils/format.js';
 
-const getGroupIcon = (group) => {
-  if (group.id === 'hs-cit') return Monitor;
-  if (group.id === 'other') return Keyboard;
+const OFFICE_PROFESSIONAL_SLUGS = new Set([
+  'financial-accounting',
+  'advanced-accounting',
+  'advanced-excel',
+  'data-entry-and-data-management',
+  'office-assistance',
+  'data-analytics-and-visualization',
+  'bfsi',
+  'retail-management',
+  'dbms',
+]);
 
-  if (
-    group.id === 'business-management' ||
-    group.id === 'accounting-office'
-  ) {
-    return BriefcaseBusiness;
-  }
+const CREATIVE_DESIGN_SLUGS = new Set([
+  'dtp-adobe',
+  'dtp-corel-draw',
+  'graphic-designing',
+  'photo-editing',
+  'video-editing',
+  'autocad',
+]);
 
-  return BookOpen;
-};
+const TYPING_EXAM_SLUGS = new Set(['typing-skills', 'htse']);
 
-const cardVariantFor = (categoryId) =>
-  categoryId === 'hcoc' ? 'compact' : 'default';
+function getLearningCategoryId(course) {
+  if (course.category === 'hs-cit') return 'computer-fundamentals';
+  if (TYPING_EXAM_SLUGS.has(course.slug)) return 'typing-exam';
+  if (CREATIVE_DESIGN_SLUGS.has(course.slug)) return 'creative-design';
+  if (OFFICE_PROFESSIONAL_SLUGS.has(course.slug)) return 'office-professional';
+  return 'programming-technical';
+}
+
+const learningCategories = [
+  {
+    id: 'computer-fundamentals',
+    label: 'Computer Fundamentals',
+    description: 'Core computer literacy, office tools, and digital skills programmes.',
+    icon: Monitor,
+    surfaceClass: 'bg-[#F4E9DF]/80',
+  },
+  {
+    id: 'office-professional',
+    label: 'Office & Professional Skills',
+    description: 'Accounting, spreadsheets, data management, and business courses.',
+    icon: BriefcaseBusiness,
+    surfaceClass: 'bg-[#FAF7F3]',
+  },
+  {
+    id: 'programming-technical',
+    label: 'Programming & Technical Skills',
+    description: 'Coding, web development, hardware, networking, and emerging tech.',
+    icon: Code2,
+    surfaceClass: 'bg-[#F4E9DF]/80',
+  },
+  {
+    id: 'creative-design',
+    label: 'Creative & Design Skills',
+    description: 'Graphic design, desktop publishing, media editing, and CAD.',
+    icon: Palette,
+    surfaceClass: 'bg-[#FAF7F3]',
+  },
+  {
+    id: 'typing-exam',
+    label: 'Typing & Exam Preparation',
+    description: 'English and Hindi typing training alongside preparation courses.',
+    icon: Keyboard,
+    surfaceClass: 'bg-[#D1B8AB]/35',
+  },
+];
 
 export default function Courses() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState('');
+  const [activeLearningCategory, setActiveLearningCategory] = useState('all');
+  const { openEnquiry } = useEnquiryModal();
 
   const requestedCategory = searchParams.get('category');
   const requestedGroup = searchParams.get('group');
 
-  const activeCategory = categories.some(
-    (category) => category.id === requestedCategory,
-  )
+  const activeLegacyCategory = categories.some((c) => c.id === requestedCategory)
     ? requestedCategory
-    : 'all';
-
-  const activeGroup = displayGroups.some(
-    (group) => group.id === requestedGroup,
-  )
-    ? requestedGroup
     : null;
 
-  const hasSearch = query.trim().length > 0;
+  const activeGroup = displayGroups.find((g) => g.id === requestedGroup) || null;
 
-  const isBrowsingAll =
-    activeCategory === 'all' && !activeGroup && !hasSearch;
+  const hscitCourse = useMemo(() => getCourseBySlug('hs-cit'), []);
+  const typingSkillsCourse = useMemo(() => getCourseBySlug('typing-skills'), []);
+  const htseCourse = useMemo(() => getCourseBySlug('htse'), []);
 
-  const updateFilters = (updates = {}) => {
+  const hcocGroups = useMemo(
+    () => displayGroups.filter((g) => g.id !== 'hs-cit' && g.id !== 'other'),
+    []
+  );
+
+  const updateUrlFilters = (updates = {}) => {
     const next = new URLSearchParams(searchParams);
-
     Object.entries(updates).forEach(([key, value]) => {
-      if (value) {
-        next.set(key, value);
-      } else {
-        next.delete(key);
-      }
+      if (value) next.set(key, value);
+      else next.delete(key);
     });
-
     setSearchParams(next, { replace: true });
   };
 
-  const setCategory = (id) => {
-    updateFilters({
-      category: id === 'all' ? null : id,
-      group: null,
+  const selectLearningCategory = (categoryId) => {
+    setActiveLearningCategory(categoryId);
+    updateUrlFilters({ category: null, group: null });
+  };
+
+  const handleCategoryCardClick = (categoryId) => {
+    selectLearningCategory(categoryId);
+    document.getElementById('course-catalogue')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
     });
   };
 
-  const setGroup = (groupId) => {
-    updateFilters({
-      category: null,
-      group: groupId,
+  const handleGroupClick = (groupId) => {
+    setActiveLearningCategory('all');
+    updateUrlFilters({ category: null, group: groupId });
+    document.getElementById('course-catalogue')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
     });
-    document.getElementById('course-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const clearFilters = () => {
+  const clearAllFilters = () => {
     setQuery('');
+    setActiveLearningCategory('all');
     setSearchParams({}, { replace: true });
   };
 
   const countForGroup = (group) =>
     courses.filter(
-      (course) =>
-        course.published !== false &&
-        group.courseSlugs.includes(course.slug),
+      (c) => c.published !== false && group.courseSlugs.includes(c.slug)
     ).length;
-
-  const selectedCategory = categories.find(
-    (category) => category.id === activeCategory,
-  );
-
-  const selectedGroup = displayGroups.find(
-    (group) => group.id === activeGroup,
-  );
 
   const filteredCourses = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -122,16 +170,19 @@ export default function Courses() {
     return courses.filter((course) => {
       if (course.published === false) return false;
 
-      if (
-        activeCategory !== 'all' &&
-        course.category !== activeCategory
-      ) {
+      if (activeLegacyCategory && course.category !== activeLegacyCategory) {
+        return false;
+      }
+
+      if (activeGroup && !activeGroup.courseSlugs.includes(course.slug)) {
         return false;
       }
 
       if (
-        selectedGroup &&
-        !selectedGroup.courseSlugs.includes(course.slug)
+        !activeLegacyCategory &&
+        !activeGroup &&
+        activeLearningCategory !== 'all' &&
+        getLearningCategoryId(course) !== activeLearningCategory
       ) {
         return false;
       }
@@ -146,164 +197,215 @@ export default function Courses() {
         course.category,
       ]
         .filter(Boolean)
-        .some((value) => value.toLowerCase().includes(needle));
+        .some((v) => v.toLowerCase().includes(needle));
     });
-  }, [activeCategory, selectedGroup, query]);
+  }, [activeLegacyCategory, activeGroup, activeLearningCategory, query]);
 
-  const groupedResults = useMemo(() => {
-    const results = displayGroups
-      .map((group) => {
-        const items = filteredCourses.filter((course) =>
-          group.courseSlugs.includes(course.slug),
-        );
-
-        return {
-          id: group.id,
-          label: group.label,
-          items,
-          categoryId: items[0]?.category || 'hcoc',
-        };
-      })
-      .filter((group) => group.items.length > 0);
-
-    const assignedSlugs = new Set(
-      displayGroups.flatMap((group) => group.courseSlugs),
-    );
-
-    const ungrouped = filteredCourses.filter(
-      (course) => !assignedSlugs.has(course.slug),
-    );
-
-    if (ungrouped.length > 0) {
-      results.push({
-        id: 'ungrouped-courses',
-        label: 'Other Courses',
-        items: ungrouped,
-        categoryId: ungrouped[0]?.category || 'short',
-      });
-    }
-
-    return results;
+  // Group filtered courses by the 5 learning categories so courses never appear as one flat undifferentiated grid
+  const categorizedSections = useMemo(() => {
+    return learningCategories
+      .map((cat) => ({
+        ...cat,
+        items: filteredCourses.filter((c) => getLearningCategoryId(c) === cat.id),
+      }))
+      .filter((section) => section.items.length > 0);
   }, [filteredCourses]);
 
-  const visibleGroups = selectedGroup
-    ? groupedResults.filter((group) => group.id === selectedGroup.id)
-    : activeCategory === 'hcoc'
-      ? groupedResults.filter((group) =>
-          group.items.some((course) => course.category === 'hcoc'),
-        )
-      : activeCategory === 'all'
-        ? groupedResults
-        : groupedResults.filter((group) =>
-            group.items.some(
-              (course) => course.category === activeCategory,
-            ),
-          );
-
-  // Flagship HS-CIT & standalone short courses for varied editorial layout on the default view
-  const hscitCourses = useMemo(
-    () => courses.filter((c) => c.published !== false && c.category === 'hs-cit'),
-    [],
-  );
-
-  const shortCourses = useMemo(
-    () => courses.filter((c) => c.published !== false && c.category === 'short'),
-    [],
-  );
-
-  const careerGroups = useMemo(
-    () => displayGroups.filter((g) => g.id !== 'hs-cit' && g.id !== 'other'),
-    [],
-  );
+  const hasActiveFilter =
+    Boolean(activeLegacyCategory) ||
+    Boolean(activeGroup) ||
+    activeLearningCategory !== 'all' ||
+    query.trim().length > 0;
 
   return (
     <>
       <Seo
         title="Courses"
         path="/courses"
-        description="Explore HS-CIT programmes, HCOC career courses, computer education and typing courses at HKCL Skill Centre, Sirsa."
+        description="Explore structured computer fundamentals, office, programming, creative design, and typing preparation courses."
       />
 
-      {/* ── COURSE DISCOVERY HERO ──────────────────────────────────────── */}
+      {/* ── HERO SECTION ─────────────────────────────────────────────────── */}
       <section className="on-dark hero-teal-peach">
-        <Container className="pt-12 pb-20 sm:pt-14 sm:pb-24">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
+        <Container className="pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
             <div>
-              <SectionHeading
-                as="h1"
-                size="lg"
-                onDark
-                eyebrow="Course Directory"
-                title="Explore Our Courses"
-                intro="Structured computer education, AI-enabled office training, and career-oriented programmes with transparent durations and fees."
-              />
+              <h1 className="font-display text-4xl font-semibold tracking-tight text-[#FAF7F3] sm:text-5xl lg:leading-[1.1]">
+                Find the right course for your next step.
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#F4E9DF]/95 sm:text-lg">
+                Explore practical computer, technical and professional training programmes.
+              </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <a
                   href="#course-catalogue"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#252E30] px-6 py-2.5 text-sm font-semibold text-[#FAF7F3] transition-all duration-200 hover:bg-[#1D4E59] hover:shadow-md active:scale-[0.98]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#252E30] px-6 py-3 text-sm font-semibold text-[#FAF7F3] transition-colors hover:bg-[#1D4E59] sm:text-base"
                 >
-                  <span>Browse catalogue</span>
-                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                  <span>Explore Courses</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
-                <Button to="/contact" variant="onDark" size="md">
-                  Admission Enquiry
+                <Button
+                  onClick={() => openEnquiry({ source: 'courses-hero' })}
+                  variant="onDark"
+                  size="lg"
+                >
+                  Enquire Now
                 </Button>
               </div>
             </div>
 
-            <div className="hidden rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-xs lg:flex lg:items-center lg:gap-5">
-              <CourseTrackIllustration variant="hcoc" className="h-28 w-auto shrink-0" />
-              <div className="text-sm leading-relaxed text-[#F4E9DF]/95">
-                <p className="font-semibold text-[#FAF7F3]">Clear durations &amp; fees</p>
-                <p className="mt-1">
-                  Compare HS-CIT tracks, 10 HCOC career sectors, and typing courses. Confirm batch timings with the centre before enrolment.
-                </p>
-              </div>
+            <div className="flex justify-center rounded-[2rem] border border-white/20 bg-[#FAF7F3]/12 p-8 backdrop-blur-xs">
+              <CourseTrackIllustration variant="hcoc" className="h-44 w-auto" />
             </div>
           </div>
         </Container>
       </section>
 
-      {/* ── OVERLAPPING COURSE CATALOGUE ───────────────────────────────── */}
-      <OverlapSection surface="light" id="course-catalogue">
-        <Container className="py-10 sm:py-14">
-          {/* Search & Category Navigation Bar */}
-          <ScrollReveal>
-            <div className="flex flex-col gap-5 rounded-3xl border border-[#252E30]/14 bg-[#F4E9DF]/55 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-              <div
-                className="flex flex-wrap gap-2"
-                role="group"
-                aria-label="Filter by course category"
-              >
-                <button
-                  type="button"
-                  onClick={() => setCategory('all')}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                    activeCategory === 'all' && !activeGroup
-                      ? 'bg-[#252E30] text-[#FAF7F3] shadow-xs'
-                      : 'border border-[#252E30]/18 bg-[#FAF7F3] text-[#252E30] hover:bg-white'
-                  }`}
+      <OverlapSection surface="light">
+        {/* ── FEATURED COURSE – HS-CIT (Sticky Visual + Editorial Info) ─── */}
+        {hscitCourse && (
+          <section aria-labelledby="featured-hscit-title" className="pt-12 sm:pt-16">
+            <Container>
+              <div className="editorial-cream-panel rounded-[2.25rem] p-6 sm:p-10 lg:p-12">
+                <StickyVisualSection
+                  visualPosition="left"
+                  gridClassName="lg:grid-cols-[0.9fr_1.1fr]"
+                  visual={
+                    <ScrollReveal className="flex justify-center rounded-3xl border border-[#252E30]/12 bg-[#FAF7F3] p-6">
+                      <SyllabusStudyIllustration className="h-auto w-full max-w-[340px]" />
+                    </ScrollReveal>
+                  }
                 >
-                  All Programmes
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategory(cat.id)}
-                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                      activeCategory === cat.id
-                        ? 'bg-[#252E30] text-[#FAF7F3] shadow-xs'
-                        : 'border border-[#252E30]/18 bg-[#FAF7F3] text-[#252E30] hover:bg-white'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
+                  <ScrollReveal>
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#236B79]">
+                      Featured Programme
+                    </p>
+                    <h2
+                      id="featured-hscit-title"
+                      className="mt-2 font-display text-3xl font-semibold text-[#252E30] sm:text-4xl"
+                    >
+                      {hscitCourse.name}
+                    </h2>
+                    <p className="mt-3 text-base leading-relaxed text-[#526063]">
+                      {hscitCourse.description}
+                    </p>
+
+                    <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[#252E30]/12 pt-5 sm:grid-cols-3">
+                      <div>
+                        <dt className="text-xs text-[#526063]">Duration</dt>
+                        <dd className="mt-0.5 font-semibold text-[#252E30]">
+                          {getDurationText(hscitCourse)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-[#526063]">Fee</dt>
+                        <dd className="mt-0.5 font-semibold text-[#252E30]">
+                          {getFeeText(hscitCourse)}
+                        </dd>
+                      </div>
+                      <div className="col-span-2 sm:col-span-1">
+                        <dt className="text-xs text-[#526063]">Languages</dt>
+                        <dd className="mt-0.5 font-semibold text-[#252E30]">
+                          {hscitCourse.language}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                      <Button to={`/courses/${hscitCourse.slug}`} variant="primary" size="md">
+                        <span>View Course Details</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        onClick={() =>
+                          openEnquiry({ course: hscitCourse.name, source: 'featured-hscit' })
+                        }
+                        variant="secondary"
+                        size="md"
+                      >
+                        Enquire Now
+                      </Button>
+                    </div>
+                  </ScrollReveal>
+                </StickyVisualSection>
+              </div>
+            </Container>
+          </section>
+        )}
+
+        {/* ── LEARNING PATH CATEGORIES ──────────────────────────────────── */}
+        <section aria-labelledby="categories-title" className="pt-14 sm:pt-18">
+          <Container>
+            <ScrollReveal>
+              <h2
+                id="categories-title"
+                className="font-display text-2xl font-semibold text-[#252E30] sm:text-3xl"
+              >
+                Learning paths
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-[#526063] sm:text-base">
+                Choose a learning category to jump directly to its courses.
+              </p>
+            </ScrollReveal>
+
+            <StaggerReveal staggerDelay={0.08} className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {learningCategories.map((cat) => {
+                const Icon = cat.icon;
+                const isSelected =
+                  activeLearningCategory === cat.id && !activeGroup && !activeLegacyCategory;
+                return (
+                  <StaggerItem key={cat.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleCategoryCardClick(cat.id)}
+                      className={`group flex h-full w-full flex-col rounded-3xl border p-5 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B] ${
+                        isSelected
+                          ? 'border-[#236B79] ring-2 ring-[#236B79]/20'
+                          : 'border-[#252E30]/16 hover:border-[#252E30]/40'
+                      } ${cat.surfaceClass}`}
+                    >
+                      <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#252E30]/12 bg-white text-[#236B79]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <h3 className="mt-4 font-display text-base font-semibold text-[#252E30]">
+                        {cat.label}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#526063]">
+                        {cat.description}
+                      </p>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerReveal>
+          </Container>
+        </section>
+
+        {/* ── STRUCTURED COURSE CATALOGUE ───────────────────────────────── */}
+        <section
+          id="course-catalogue"
+          aria-labelledby="catalogue-title"
+          className="pt-16 sm:pt-20"
+        >
+          <Container>
+            <ScrollReveal className="flex flex-col gap-5 border-b border-[#252E30]/12 pb-6 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <h2
+                  id="catalogue-title"
+                  className="font-display text-2xl font-semibold text-[#252E30] sm:text-3xl"
+                >
+                  Explore all courses
+                </h2>
+                <p className="mt-1.5 text-sm text-[#526063]">
+                  {filteredCourses.length}{' '}
+                  {filteredCourses.length === 1 ? 'course' : 'courses'} available
+                  {activeGroup ? ` in ${activeGroup.label}` : ''}
+                  {query.trim() ? ` matching "${query.trim()}"` : ''}
+                </p>
               </div>
 
-              <div className="relative w-full lg:max-w-xs">
+              <div className="relative w-full lg:max-w-sm">
                 <Search
                   className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#526063]"
                   aria-hidden="true"
@@ -315,305 +417,234 @@ export default function Courses() {
                   id="course-search"
                   type="search"
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search courses..."
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search by course name or keyword..."
                   className="min-h-11 w-full rounded-full border border-[#252E30]/20 bg-white pl-11 pr-4 text-sm text-[#252E30] placeholder:text-[#526063]/65 focus:border-[#31869B] focus:outline-none focus:ring-2 focus:ring-[#31869B]/20"
                 />
               </div>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
 
-          {/* ── DEFAULT DISCOVERY VIEW (Varied Editorial Layout) ────────── */}
-          {isBrowsingAll && (
-            <div className="mt-10 space-y-14">
-              {/* 1. Flagship HS-CIT Programmes (Warm Cream Panel) */}
-              <section aria-labelledby="hscit-showcase-title">
-                <div className="editorial-cream-panel rounded-[2.25rem] p-6 sm:p-8 lg:p-10">
-                  <ScrollReveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#236B79]">
-                        Flagship Tracks
-                      </p>
-                      <h2
-                        id="hscit-showcase-title"
-                        className="mt-1.5 font-display text-2xl font-semibold text-[#252E30] sm:text-3xl"
-                      >
-                        HS-CIT Programmes
-                      </h2>
-                      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#526063] sm:text-base">
-                        Complete computer and digital skills courses with MS Office 365, AI tools, and bilingual typing in 3-month, 6-month, and 1-year tracks.
-                      </p>
-                    </div>
-                    <Button
-                      onClick={() => setCategory('hs-cit')}
-                      variant="secondary"
-                      size="sm"
-                      className="self-start sm:self-auto"
-                    >
-                      Compare HS-CIT
-                    </Button>
-                  </ScrollReveal>
-
-                  <StaggerReveal staggerDelay={0.12} className="mt-7 grid gap-6 md:grid-cols-3 md:pb-5">
-                    {hscitCourses.map((course, idx) => (
-                      <StaggerItem
-                        key={course.slug}
-                        className={idx === 1 ? 'md:translate-y-4' : ''}
-                      >
-                        <CourseCard course={course} variant="feature" showCategory={false} />
-                      </StaggerItem>
-                    ))}
-                  </StaggerReveal>
-                </div>
-              </section>
-
-              {/* 2. HCOC Career Sectors (Staggered Editorial Arrangement) */}
-              <section aria-labelledby="hcoc-directory-title">
-                <ScrollReveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#31869B]">
-                      Career-Oriented Series
-                    </p>
-                    <h2
-                      id="hcoc-directory-title"
-                      className="mt-1.5 font-display text-2xl font-semibold text-[#252E30] sm:text-3xl"
-                    >
-                      Browse HCOC Subject Areas
-                    </h2>
-                    <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#526063] sm:text-base">
-                      Choose a specialised subject area to explore 60-hour and 120-hour career courses.
-                    </p>
-                  </div>
-                </ScrollReveal>
-
-                <StaggerReveal
-                  staggerDelay={0.11}
-                  className="mt-8 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:pb-8"
-                >
-                  {careerGroups.map((group, idx) => {
-                    const Icon = getGroupIcon(group);
-                    const total = countForGroup(group);
-                    const isCream = idx % 3 === 0;
-                    const offsetClass =
-                      idx % 3 === 1
-                        ? 'lg:translate-y-4'
-                        : idx % 3 === 2
-                          ? 'lg:translate-y-2'
-                          : '';
-
-                    return (
-                      <StaggerItem key={`${group.id}-${idx}`} className={offsetClass}>
-                        <button
-                          type="button"
-                          onClick={() => setGroup(group.id)}
-                          className={`group flex h-full w-full flex-col rounded-3xl border p-6 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B] ${
-                            isCream
-                              ? 'min-h-[235px] border-[#252E30]/20 bg-[#F4E9DF]/75 hover:border-[#252E30]/45 hover:bg-[#F4E9DF]'
-                              : 'min-h-[215px] border-[#252E30]/15 bg-[#FAF7F3] hover:border-[#252E30]/40 hover:bg-white'
-                          }`}
-                        >
-                          <div className="flex w-full items-center justify-between gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#252E30]/12 bg-white text-[#236B79] transition-colors group-hover:bg-[#31869B] group-hover:text-white">
-                              <Icon className="h-5 w-5" aria-hidden="true" />
-                            </div>
-                            <span className="shrink-0 rounded-full border border-[#252E30]/12 bg-white px-3 py-1 text-xs font-semibold text-[#236B79]">
-                              {total} {total === 1 ? 'course' : 'courses'}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-5 text-lg font-semibold text-[#252E30] group-hover:text-[#236B79]">
-                            {group.label}
-                          </h3>
-
-                          <p className="mt-2 text-sm leading-relaxed text-[#526063]">
-                            {group.description}
-                          </p>
-
-                          <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#236B79] group-hover:text-[#252E30]">
-                            <span>Explore courses</span>
-                            <ArrowRight
-                              className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </button>
-                      </StaggerItem>
-                    );
-                  })}
-                </StaggerReveal>
-              </section>
-
-              {/* 3. Typing & Standalone Courses (Muted Peach Overlapping Band) */}
-              {shortCourses.length > 0 && (
-                <section aria-labelledby="short-courses-title" className="relative z-10 pt-2">
-                  <div className="rounded-[2.25rem] border border-[#252E30]/16 bg-[#D1B8AB]/35 p-6 shadow-[0_-12px_32px_-16px_rgba(37,46,48,0.12)] sm:p-8 lg:p-10">
-                    <ScrollReveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#236B79]">
-                          Skill &amp; Standalone Tracks
-                        </p>
-                        <h2
-                          id="short-courses-title"
-                          className="mt-1.5 font-display text-2xl font-semibold text-[#252E30]"
-                        >
-                          Typing &amp; Additional Courses
-                        </h2>
-                      </div>
-                      <Button to="/typing-test" variant="primary" size="sm">
-                        <span>Try Live Typing Test</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                    </ScrollReveal>
-
-                    <StaggerReveal staggerDelay={0.12} className="mt-7 grid gap-6 md:grid-cols-2">
-                      {shortCourses.map((course) => (
-                        <StaggerItem key={course.slug}>
-                          <CourseCard course={course} variant="default" showCategory={false} />
-                        </StaggerItem>
-                      ))}
-                    </StaggerReveal>
-                  </div>
-                </section>
-              )}
-            </div>
-          )}
-
-          {/* ── FILTERED / SEARCH RESULTS ───────────────────────────────── */}
-          {!isBrowsingAll && (
-            <>
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#252E30]/12 pb-4">
-                <div>
+            {/* Compact Category Filters */}
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => selectLearningCategory('all')}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  activeLearningCategory === 'all' && !activeGroup && !activeLegacyCategory
+                    ? 'bg-[#252E30] text-[#FAF7F3]'
+                    : 'border border-[#252E30]/18 bg-white text-[#252E30] hover:bg-[#F4E9DF]/60'
+                }`}
+              >
+                All Courses
+              </button>
+              {learningCategories.map((cat) => {
+                const isSelected =
+                  activeLearningCategory === cat.id && !activeGroup && !activeLegacyCategory;
+                return (
                   <button
+                    key={cat.id}
                     type="button"
-                    onClick={clearFilters}
-                    className="mb-2 inline-flex items-center gap-2 text-sm font-medium text-[#526063] transition-colors hover:text-[#236B79]"
+                    onClick={() => selectLearningCategory(cat.id)}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                      isSelected
+                        ? 'bg-[#252E30] text-[#FAF7F3]'
+                        : 'border border-[#252E30]/18 bg-white text-[#252E30] hover:bg-[#F4E9DF]/60'
+                    }`}
                   >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>All programmes</span>
+                    {cat.label}
                   </button>
+                );
+              })}
 
-                  <h2 className="text-xl font-semibold text-[#252E30]">
-                    {selectedGroup?.label ||
-                      selectedCategory?.label ||
-                      'Search results'}
-                  </h2>
-
-                  <p className="mt-1 text-sm text-[#526063]">
-                    {filteredCourses.length}{' '}
-                    {filteredCourses.length === 1 ? 'course' : 'courses'} found
-                    {hasSearch ? ` for "${query.trim()}"` : ''}
-                  </p>
-                </div>
-
+              {hasActiveFilter && (
                 <button
                   type="button"
-                  onClick={clearFilters}
-                  className="rounded-full border border-[#252E30]/20 bg-[#FAF7F3] px-4 py-2 text-sm font-medium text-[#252E30] transition-colors hover:bg-[#F4E9DF]"
+                  onClick={clearAllFilters}
+                  className="ml-auto text-xs font-semibold text-[#236B79] underline underline-offset-4 hover:text-[#252E30]"
                 >
                   Clear filters
                 </button>
-              </div>
-
-              {filteredCourses.length === 0 ? (
-                <ScrollReveal className="mt-8 rounded-3xl border border-dashed border-[#252E30]/25 bg-[#F4E9DF]/40 p-8 text-center">
-                  <Search className="mx-auto h-8 w-8 text-[#526063]" />
-
-                  <h3 className="mt-3 text-lg font-semibold text-[#252E30]">
-                    No courses found
-                  </h3>
-
-                  <p className="mt-2 text-sm text-[#526063]">
-                    Try another search term or browse all programmes.
-                  </p>
-
-                  <Button
-                    variant="primary"
-                    className="mt-5"
-                    onClick={clearFilters}
-                  >
-                    Browse all programmes
-                  </Button>
-                </ScrollReveal>
-              ) : (
-                <div className="mt-8 space-y-10">
-                  {visibleGroups.map((group, idx) => (
-                    <section
-                      key={`${group.id}-${idx}`}
-                      aria-labelledby={`group-${group.id}-${idx}`}
-                    >
-                      {(activeCategory === 'all' ||
-                        activeCategory === 'hcoc') &&
-                        !selectedGroup && (
-                          <div className="mb-5 flex items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4E9DF] text-[#236B79]">
-                              <Layers3 className="h-4 w-4" aria-hidden="true" />
-                            </div>
-
-                            <div>
-                              <h3
-                                id={`group-${group.id}-${idx}`}
-                                className="text-lg font-semibold text-[#252E30]"
-                              >
-                                {group.label}
-                              </h3>
-
-                              <p className="mt-0.5 text-sm text-[#526063]">
-                                {group.items.length}{' '}
-                                {group.items.length === 1
-                                  ? 'course'
-                                  : 'courses'}
-                              </p>
-                            </div>
-                          </div>
-                        )}
-
-                      <StaggerReveal
-                        staggerDelay={0.09}
-                        className={`grid gap-5 sm:grid-cols-2 ${
-                          cardVariantFor(group.categoryId) === 'compact'
-                            ? 'lg:grid-cols-3 xl:grid-cols-4'
-                            : 'lg:grid-cols-3'
-                        }`}
-                      >
-                        {group.items.map((course) => (
-                          <StaggerItem key={course.slug}>
-                            <CourseCard
-                              course={course}
-                              variant={cardVariantFor(course.category)}
-                              showCategory={false}
-                            />
-                          </StaggerItem>
-                        ))}
-                      </StaggerReveal>
-                    </section>
-                  ))}
-                </div>
               )}
-            </>
-          )}
+            </div>
 
-          {/* E. Final CTA: Distinct foreground panel over teal background */}
-          <ScrollReveal className="band-teal-peach mt-14 rounded-[2.25rem] p-4 sm:p-6 lg:p-8">
-            <div className="flex flex-col gap-4 rounded-[1.75rem] border border-[#252E30]/15 bg-[#FAF7F3] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#31869B]">
-                  Guidance &amp; Enrolment
+            {/* Categorized Sections */}
+            {categorizedSections.length === 0 ? (
+              <div className="mt-8 rounded-3xl border border-dashed border-[#252E30]/25 bg-[#F4E9DF]/40 p-10 text-center">
+                <p className="font-display text-lg font-semibold text-[#252E30]">
+                  No courses found
                 </p>
-                <h2 className="mt-1 text-xl font-semibold text-[#252E30]">
-                  Need help choosing a course?
+                <p className="mt-1.5 text-sm text-[#526063]">
+                  Try another keyword or clear your active filters.
+                </p>
+                <Button variant="primary" size="sm" onClick={clearAllFilters} className="mt-5">
+                  Show All Courses
+                </Button>
+              </div>
+            ) : (
+              <div className="mt-10 space-y-14">
+                {categorizedSections.map((section) => (
+                  <section
+                    key={`${section.id}-${activeLearningCategory}-${activeGroup?.id || ''}-${query}`}
+                    aria-labelledby={`section-${section.id}`}
+                  >
+                    <ScrollReveal className="flex flex-col justify-between gap-2 border-b border-[#252E30]/10 pb-3 sm:flex-row sm:items-end">
+                      <div>
+                        <h3
+                          id={`section-${section.id}`}
+                          className="font-display text-xl font-semibold text-[#252E30] sm:text-2xl"
+                        >
+                          {section.label}
+                        </h3>
+                        <p className="mt-1 text-sm text-[#526063]">{section.description}</p>
+                      </div>
+                      <span className="text-xs font-semibold text-[#236B79]">
+                        {section.items.length} {section.items.length === 1 ? 'course' : 'courses'}
+                      </span>
+                    </ScrollReveal>
+
+                    <StaggerReveal
+                      staggerDelay={0.05}
+                      className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                    >
+                      {section.items.map((course) => (
+                        <StaggerItem key={course.slug}>
+                          <CourseCard course={course} />
+                        </StaggerItem>
+                      ))}
+                    </StaggerReveal>
+                  </section>
+                ))}
+              </div>
+            )}
+          </Container>
+        </section>
+
+        {/* ── HCOC SUBJECT GROUPS (Compact Editorial Index) ─────────────── */}
+        <section aria-labelledby="hcoc-groups-title" className="pt-16 sm:pt-20">
+          <Container>
+            <ScrollReveal className="rounded-[2.25rem] border border-[#252E30]/15 bg-[#F4E9DF]/55 p-6 sm:p-10">
+              <div className="border-b border-[#252E30]/12 pb-5">
+                <h2
+                  id="hcoc-groups-title"
+                  className="font-display text-2xl font-semibold text-[#252E30]"
+                >
+                  HCOC Subject Areas
                 </h2>
-                <p className="mt-1 text-sm leading-relaxed text-[#526063]">
-                  Contact the centre to discuss course details, fees and upcoming batches.
+                <p className="mt-1 text-sm text-[#526063]">
+                  Career-oriented certificate courses grouped by subject. Select any area to filter the catalogue.
                 </p>
               </div>
 
-              <Button to="/contact" variant="primary" size="lg" className="shrink-0">
-                <span>Contact the centre</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
-          </ScrollReveal>
-        </Container>
+              <div className="mt-6 grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                {hcocGroups.map((group) => {
+                  const total = countForGroup(group);
+                  const isActive = activeGroup?.id === group.id;
+                  return (
+                    <button
+                      key={group.id}
+                      type="button"
+                      onClick={() => handleGroupClick(group.id)}
+                      className={`group flex items-center justify-between gap-3 border-b border-[#252E30]/10 py-3.5 text-left transition-colors ${
+                        isActive ? 'text-[#236B79]' : 'text-[#252E30] hover:text-[#236B79]'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold sm:text-base">{group.label}</span>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#526063] group-hover:text-[#236B79]">
+                        <span>{total}</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </ScrollReveal>
+          </Container>
+        </section>
+
+        {/* ── TYPING & EXAM PREPARATION (Muted Peach Section) ───────────── */}
+        <section aria-labelledby="typing-section-title" className="pt-14 sm:pt-18">
+          <Container>
+            <ScrollReveal className="rounded-[2.25rem] border border-[#252E30]/15 bg-[#D1B8AB]/35 p-6 sm:p-10">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <h2
+                    id="typing-section-title"
+                    className="font-display text-2xl font-semibold text-[#252E30]"
+                  >
+                    Typing &amp; Exam Preparation
+                  </h2>
+                  <p className="mt-1.5 text-sm text-[#526063]">
+                    English and Hindi typing preparation alongside our interactive online typing practice lab.
+                  </p>
+                </div>
+                <Button to="/typing-test" variant="primary" size="md" className="shrink-0">
+                  <span>Open Typing Practice</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+
+              <div className="mt-7 grid gap-6 md:grid-cols-2">
+                {[typingSkillsCourse, htseCourse].filter(Boolean).map((course) => (
+                  <div
+                    key={course.slug}
+                    className="flex flex-col justify-between rounded-3xl border border-[#252E30]/15 bg-[#FAF7F3] p-6"
+                  >
+                    <div>
+                      <h3 className="font-display text-xl font-semibold text-[#252E30]">
+                        {course.name}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#526063]">
+                        {course.summary}
+                      </p>
+                    </div>
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#252E30]/10 pt-4 text-sm">
+                      <span className="font-semibold text-[#252E30]">
+                        {getDurationText(course)} · {getFeeText(course)}
+                      </span>
+                      <Link
+                        to={`/courses/${course.slug}`}
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#236B79] hover:text-[#252E30]"
+                      >
+                        <span>View Details</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
+          </Container>
+        </section>
+
+        {/* ── FINAL ENQUIRY SECTION ─────────────────────────────────────── */}
+        <section aria-labelledby="courses-enquiry-title" className="pt-14 pb-12 sm:pt-18 sm:pb-16">
+          <Container>
+            <ScrollReveal className="band-teal-peach rounded-[2.25rem] p-4 sm:p-6 lg:p-8">
+              <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-[#252E30]/15 bg-[#FAF7F3] p-6 sm:flex-row sm:items-center sm:p-8">
+                <div>
+                  <h2
+                    id="courses-enquiry-title"
+                    className="font-display text-2xl font-semibold text-[#252E30]"
+                  >
+                    Need help choosing a course?
+                  </h2>
+                  <p className="mt-1.5 text-sm text-[#526063] sm:text-base">
+                    Talk to our team to find a suitable learning programme.
+                  </p>
+                </div>
+                <Button
+                  onClick={() => openEnquiry({ source: 'courses-final-cta' })}
+                  variant="primary"
+                  size="lg"
+                  className="shrink-0"
+                >
+                  <span>Enquire Now</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </ScrollReveal>
+          </Container>
+        </section>
       </OverlapSection>
     </>
   );

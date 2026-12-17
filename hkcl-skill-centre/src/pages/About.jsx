@@ -14,6 +14,7 @@ import {
 } from '../components/MotionReveal.jsx';
 import { galleryImages } from '../data/gallery.js';
 import { siteConfig } from '../data/siteConfig.js';
+import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 
 const offerings = [
   {
@@ -43,6 +44,7 @@ const approach = [
 
 export default function About() {
   const photos = galleryImages.slice(0, 2);
+  const { openEnquiry } = useEnquiryModal();
 
   return (
     <>
@@ -262,9 +264,16 @@ export default function About() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3 shrink-0">
-                  <Button to="/contact" variant="primary" size="lg">
-                    <span>Contact us</span>
+                  <Button
+                    onClick={() => openEnquiry({ source: 'about-page' })}
+                    variant="primary"
+                    size="lg"
+                  >
+                    <span>Enquire Now</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                  <Button to="/contact" variant="secondary" size="lg">
+                    Contact us
                   </Button>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { ScrollReveal, StaggerReveal, StaggerItem } from './MotionReveal.jsx';
 import SectionHeading from './SectionHeading.jsx';
 import Container from './Container.jsx';
@@ -116,9 +116,10 @@ export default function Gallery() {
                     <h3 className="font-display text-base font-semibold text-[#252E30] transition-colors group-hover:text-[#236B79]">
                       {item.title}
                     </h3>
-                    <span className="shrink-0 text-xs font-medium text-[#526063] group-hover:text-[#236B79]">
-                      View
-                    </span>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-[#526063] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#236B79]"
+                      aria-hidden="true"
+                    />
                   </div>
                 </button>
               </StaggerItem>

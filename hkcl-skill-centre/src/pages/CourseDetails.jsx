@@ -4,6 +4,7 @@ import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
 import Button from '../components/Button.jsx';
 import CourseCard from '../components/CourseCard.jsx';
+import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import {
   ScrollReveal,
   StaggerReveal,
@@ -51,6 +52,7 @@ export default function CourseDetails() {
 
   if (!course) return <CourseNotFound />;
 
+  const { openEnquiry } = useEnquiryModal();
   const enquiry = getEnquiryProps(course);
   const tel = getTelHref();
   const related = getRelatedCourses(course);
@@ -174,10 +176,20 @@ export default function CourseDetails() {
                 enrol.
               </p>
               <div className="mt-6 flex flex-col gap-3">
-                <Button {...enquiry} variant="primary" size="lg">
+                <Button
+                  onClick={() => openEnquiry({ course: course.name, source: 'course-details' })}
+                  variant="primary"
+                  size="lg"
+                >
                   <MessageCircle className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
-                  {enquiry.href ? 'Enquire on WhatsApp' : 'Contact the centre'}
+                  <span>Enquire Now</span>
                 </Button>
+                {enquiry.href && (
+                  <Button {...enquiry} variant="secondary" size="lg">
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                    <span>Enquire on WhatsApp</span>
+                  </Button>
+                )}
                 {tel && (
                   <Button href={tel} variant="secondary" size="lg">
                     <Phone className="h-5 w-5 transition-transform duration-200 group-hover:rotate-12" aria-hidden="true" />

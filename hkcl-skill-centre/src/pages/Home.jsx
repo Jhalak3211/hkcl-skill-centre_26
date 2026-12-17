@@ -25,11 +25,12 @@ import {
   StaggerItem,
   StickyVisualSection,
 } from '../components/MotionReveal.jsx';
+import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import {
-  CourseTrackIllustration,
   HeroLearnerIllustration,
   SyllabusStudyIllustration,
 } from '../components/EditorialIllustrations.jsx';
+import HomeTrackFlipCard from '../components/HomeTrackFlipCard.jsx';
 import { hcocSectors } from '../data/courses.js';
 import { previewFaqs } from '../data/faqs.js';
 import { siteConfig } from '../data/siteConfig.js';
@@ -88,6 +89,11 @@ const featuredTracks = [
     to: '/courses?category=hs-cit',
     cta: 'Explore HS-CIT',
     variant: 'hs-cit',
+    points: [
+      'MS Office 365 with 100+ AI tools',
+      'Online & offline smart classroom batches',
+      'HKCL & HSBTE certificates included',
+    ],
   },
   {
     tag: 'CAREER SERIES',
@@ -96,6 +102,11 @@ const featuredTracks = [
     to: '/courses?category=hcoc',
     cta: 'Browse HCOC',
     variant: 'hcoc',
+    points: [
+      '60 or 120-hour job-oriented modules',
+      'Listed fee of ₹4,500 per course',
+      '120-hour courses carry HKCL & HSBTE certificate',
+    ],
   },
   {
     tag: 'PRACTICE LAB',
@@ -104,6 +115,11 @@ const featuredTracks = [
     to: '/typing-test',
     cta: 'Try Typing Test',
     variant: 'typing',
+    points: [
+      'English & Hindi (Mangal / Kruti Dev 010)',
+      'Basic, Standard & Advanced passages',
+      'Untimed Practice & timed Test modes',
+    ],
   },
 ];
 
@@ -146,6 +162,7 @@ export default function Home() {
   const tel = getTelHref();
   const shouldReduceMotion = useReducedMotion();
   const animateFull = !hasPlayedHomeEntrance && !shouldReduceMotion;
+  const { openEnquiry } = useEnquiryModal();
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -406,32 +423,7 @@ export default function Home() {
             <StaggerReveal staggerDelay={0.12} className="mt-10 grid gap-6 md:grid-cols-3">
               {featuredTracks.map((track) => (
                 <StaggerItem key={track.title}>
-                  <Link
-                    to={track.to}
-                    className="group flex h-full flex-col justify-between rounded-3xl border border-[#252E30]/15 bg-[#FAF7F3] p-6 text-[#252E30] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-                  >
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#31869B]">
-                        {track.tag}
-                      </p>
-                      <h3 className="mt-2 font-display text-xl font-semibold text-[#252E30] group-hover:text-[#236B79]">
-                        {track.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#526063]">{track.text}</p>
-
-                      <span className="mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#252E30] group-hover:text-[#236B79]">
-                        <span>{track.cta}</span>
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
-                      </span>
-                    </div>
-
-                    <div className="mt-6 flex justify-center pt-2">
-                      <CourseTrackIllustration
-                        variant={track.variant}
-                        className="h-28 w-auto transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </div>
-                  </Link>
+                  <HomeTrackFlipCard track={track} />
                 </StaggerItem>
               ))}
             </StaggerReveal>
@@ -538,6 +530,41 @@ export default function Home() {
               </p>
             </div>
             <FaqList items={previewFaqs} />
+          </ScrollReveal>
+        </Container>
+      </section>
+
+      {/* ── PROMINENT HOME ENQUIRY SECTION ───────────────────────────────── */}
+      <section aria-labelledby="home-enquiry-title" className="pt-16 sm:pt-20">
+        <Container>
+          <ScrollReveal className="editorial-cream-panel rounded-[2.25rem] p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:p-12">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#236B79]">
+                Admissions &amp; Batch Guidance
+              </p>
+              <h2
+                id="home-enquiry-title"
+                className="mt-2 font-display text-2xl font-semibold text-[#252E30] sm:text-3xl"
+              >
+                Ready to start your course?
+              </h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#526063] sm:text-base">
+                Request syllabus details, fee structure, and upcoming batch timings in one quick step.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-0 lg:shrink-0">
+              <Button
+                onClick={() => openEnquiry({ source: 'homepage-section' })}
+                variant="primary"
+                size="lg"
+              >
+                <span>Enquire Now</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button to="/contact" variant="secondary" size="lg">
+                Visit Contact Page
+              </Button>
+            </div>
           </ScrollReveal>
         </Container>
       </section>

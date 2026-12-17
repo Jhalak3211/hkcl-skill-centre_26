@@ -12,6 +12,63 @@ export const DURATION_OPTIONS = [
 
 export const DEFAULT_DURATION_SECONDS = 60;
 
+export const TYPING_LANGUAGES = [
+  {
+    id: 'english',
+    label: 'English Typing',
+    description: 'Standard QWERTY keyboard practice for office and exam readiness.',
+  },
+  {
+    id: 'hindi',
+    label: 'Hindi Typing',
+    description: 'Practice Devanagari typing in Mangal or Kruti Dev 010 layout.',
+  },
+];
+
+export const HINDI_LAYOUTS = [
+  {
+    id: 'mangal',
+    label: 'Mangal',
+    description: 'Unicode Devanagari font (Inscript / Remington) used in modern digital portals.',
+  },
+  {
+    id: 'krutidev',
+    label: 'Kruti Dev 010',
+    description: 'Legacy Remington layout widely used for traditional Hindi typing practice.',
+  },
+];
+
+export const DIFFICULTY_LEVELS = [
+  {
+    id: 'basic',
+    label: 'Basic',
+    description: 'Beginner-friendly passages.',
+  },
+  {
+    id: 'standard',
+    label: 'Standard',
+    description: 'Moderate-length passages.',
+  },
+  {
+    id: 'advanced',
+    label: 'Advanced',
+    description: 'Longer and more challenging passages.',
+  },
+];
+
+export const SESSION_MODES = [
+  {
+    id: 'practice',
+    label: 'Practice Mode',
+    description: 'Learn at your own pace.',
+  },
+  {
+    id: 'test',
+    label: 'Test Mode',
+    description: 'Complete a timed examination-style session.',
+  },
+];
+
 export const TARGET_WPM_OPTIONS = [20, 25, 30, 35, 40, 50];
 export const DEFAULT_TARGET_WPM = 30;
 export const TARGET_ACCURACY = 95;
@@ -36,14 +93,113 @@ export const TYPING_PASSAGES = [
 ];
 
 /**
+ * Structured passage bank grouped by language and difficulty.
+ */
+export const PASSAGE_BANK = {
+  english: {
+    basic: [
+      {
+        id: 'en-basic-1',
+        title: 'Daily Typing Habits',
+        text: 'Learning to type accurately is one of the most valuable computer skills a student can develop. When your fingers know where each key sits without looking down at the keyboard, you can focus your full attention on ideas, documents, and problem solving. Regular daily practice for just ten minutes builds lasting muscle memory and confidence.',
+      },
+      {
+        id: 'en-basic-2',
+        title: 'Good Lab Posture',
+        text: 'In a computer lab, good posture makes a noticeable difference during longer typing sessions. Sit upright with both feet flat on the floor, keep your wrists relaxed and slightly raised above the desk, and let your fingers return naturally to the home row keys between strokes. Comfort and rhythm always come before raw speed.',
+      },
+      {
+        id: 'en-basic-3',
+        title: 'Accuracy First',
+        text: 'Accuracy is the true foundation of fast typing. Rushing through sentences while making frequent errors forces you to pause and press backspace repeatedly, which slows down your overall output. Aim for clean, steady keystrokes first, and your words per minute will rise naturally over time.',
+      },
+    ],
+    standard: [
+      {
+        id: 'en-std-1',
+        title: 'Modern Office Communication',
+        text: 'Modern workplaces rely on clear digital communication, organized spreadsheets, and well-structured documents. Whether you are preparing a project report, writing an official email, or entering records into a database, steady typing speed with high accuracy saves hours of effort every week and reduces careless mistakes.',
+      },
+      {
+        id: 'en-std-2',
+        title: 'Digital Literacy & Tools',
+        text: 'Digital literacy opens doors to education, employment, and entrepreneurship across every sector. Understanding how to create presentations, manage files safely, and collaborate online helps learners adapt quickly to new tools. Consistent practice turns unfamiliar software into an everyday strength.',
+      },
+      {
+        id: 'en-std-3',
+        title: 'Spreadsheets & Office Suites',
+        text: 'Spreadsheets and office suites are essential tools in accounting, administration, and data management. Entering numbers, formatting tables, and reviewing formulas require calm concentration and reliable keyboard control. Mastering keyboard shortcuts alongside touch typing makes daily office tasks much smoother.',
+      },
+    ],
+    advanced: [
+      {
+        id: 'en-adv-1',
+        title: 'Precision in Formal Documents',
+        text: 'Before submitting any formal document, take a moment to review spelling, spacing, and punctuation. Careful habits built during practice tests carry directly into real exams, job applications, and client deliverables. Precision and consistency are what turn basic typing into a professional skill. Technology continues to reshape how businesses serve customers and manage information, so students who combine practical computer training with strong communication habits stand out in workplace assessments.',
+      },
+      {
+        id: 'en-adv-2',
+        title: 'Note Taking & Fluency',
+        text: 'Writing clean notes during a lecture or meeting requires listening carefully while typing at a comfortable pace. When touch typing becomes automatic, you no longer lose your train of thought searching for letters or symbols. Every skilled typist started by learning one row of keys at a time; patience during the early stages pays off when complex words and punctuation begin to flow smoothly from your fingertips.',
+      },
+    ],
+  },
+  hindi: {
+    basic: [
+      {
+        id: 'hi-basic-1',
+        title: 'नियमित अभ्यास का महत्व',
+        text: 'कंप्यूटर पर हिंदी टाइपिंग सीखने के लिए धैर्य और नियमित अभ्यास बहुत आवश्यक है। शुरुआत में गति के बजाय सही अक्षरों और मात्राओं पर ध्यान देना चाहिए। जब आपकी उंगलियां कीबोर्ड पर सहज हो जाती हैं, तो लिखने की गति अपने आप बढ़ने लगती है।',
+      },
+      {
+        id: 'hi-basic-2',
+        title: 'सही बैठने की मुद्रा',
+        text: 'टाइपिंग करते समय कुर्सी पर सीधे बैठना और स्क्रीन को आंखों के स्तर पर रखना लाभदायक होता है। दोनों हाथों की उंगलियों को मुख्य पंक्ति पर रखकर अभ्यास करने से गलतियां कम होती हैं और लंबे समय तक बिना थकान के काम किया जा सकता है।',
+      },
+    ],
+    standard: [
+      {
+        id: 'hi-std-1',
+        title: 'कार्यालयीन कार्य और डिजिटल कौशल',
+        text: 'आज के समय में सरकारी और निजी कार्यालयों में हिंदी टाइपिंग का विशेष महत्व है। पत्र लेखन, अभिलेख संधारण और विभिन्न प्रपत्र तैयार करने के लिए शुद्ध और तेज टाइपिंग कौशल आवश्यक माना जाता है। प्रतिदिन अभ्यास करने से आत्मविश्वास बढ़ता है।',
+      },
+      {
+        id: 'hi-std-2',
+        title: 'सटीकता और गति का संतुलन',
+        text: 'परीक्षा और कार्यालय के कार्यों में केवल तेज गति ही पर्याप्त नहीं होती, बल्कि उच्च सटीकता भी उतनी ही जरूरी है। बार-बार बैकस्पेस का उपयोग करने से समय नष्ट होता है, इसलिए प्रत्येक शब्द को ध्यानपूर्वक और स्पष्ट रूप से टाइप करने की आदत डालनी चाहिए।',
+      },
+    ],
+    advanced: [
+      {
+        id: 'hi-adv-1',
+        title: 'प्रशासनिक एवं तकनीकी लेखन',
+        text: 'सूचना प्रौद्योगिकी के विस्तार के साथ प्रशासनिक, शैक्षणिक और व्यावसायिक क्षेत्रों में डिजिटल दस्तावेजों का उपयोग निरंतर बढ़ रहा है। जटिल शब्दों, संयुक्ताक्षरों और विराम चिह्नों का सही प्रयोग करते हुए निर्धारित समय में कार्य पूर्ण करना एक दक्ष टाइपिस्ट की पहचान है। निरंतर अभ्यास और एकाग्रता से किसी भी स्तर की परीक्षा के लिए स्वयं को तैयार किया जा सकता है।',
+      },
+    ],
+  },
+};
+
+export function getPassagesForConfig({ language = 'english', difficulty = 'basic' } = {}) {
+  const langBank = PASSAGE_BANK[language] || PASSAGE_BANK.english;
+  return langBank[difficulty] || langBank.basic || TYPING_PASSAGES.map((text, idx) => ({
+    id: `fallback-${idx}`,
+    title: `Passage ${idx + 1}`,
+    text,
+  }));
+}
+
+/**
  * Picks a random passage from the collection, avoiding immediate repetition.
  */
-export function getRandomPassage(excludePassage = '') {
-  if (TYPING_PASSAGES.length === 0) return '';
-  if (TYPING_PASSAGES.length === 1) return TYPING_PASSAGES[0];
+export function getRandomPassage(excludePassage = '', config = null) {
+  const poolSource = config
+    ? getPassagesForConfig(config).map((p) => p.text)
+    : TYPING_PASSAGES;
+  if (poolSource.length === 0) return '';
+  if (poolSource.length === 1) return poolSource[0];
 
-  const candidates = TYPING_PASSAGES.filter((item) => item !== excludePassage);
-  const pool = candidates.length > 0 ? candidates : TYPING_PASSAGES;
+  const candidates = poolSource.filter((item) => item !== excludePassage);
+  const pool = candidates.length > 0 ? candidates : poolSource;
   const randomIndex = Math.floor(Math.random() * pool.length);
   return pool[randomIndex];
 }

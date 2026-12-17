@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Send, Phone } from 'lucide-react';
 import { submitEnquiry } from '../services/enquiryService.js';
 import { courses } from '../data/courses.js';
@@ -8,7 +8,13 @@ import { WhatsAppIcon } from './SocialIcons.jsx';
 const inputClass =
   'mt-1.5 min-h-11 w-full rounded-xl border border-[#252E30]/20 bg-white px-4 text-sm text-[#252E30] placeholder:text-[#526063]/60 transition-all focus:border-[#31869B] focus:outline-none focus:ring-2 focus:ring-[#31869B]/20';
 
-export default function EnquiryForm({ initialCourse = '', className = '' }) {
+export default function EnquiryForm({
+  initialCourse = '',
+  source = 'contact-page',
+  compact = false,
+  onSuccess,
+  className = '',
+}) {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -17,9 +23,16 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
     message: '',
   });
 
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = useState('');
   const [submissionResult, setSubmissionResult] = useState(null);
+
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      course: initialCourse || '',
+    }));
+  }, [initialCourse]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,24 +45,21 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === 'submitting') return;
+
     setStatus('submitting');
     setErrorMessage('');
 
     try {
-      const res = await submitEnquiry(formData);
+      const res = await submitEnquiry({ ...formData, source });
       setSubmissionResult(res);
       setStatus('success');
-
-      if (res.whatsappUrl) {
-        try {
-          window.open(res.whatsappUrl, '_blank', 'noopener,noreferrer');
-        } catch (_) {
-          // If popup is blocked by browser, user can click the button on screen
-        }
-      }
+      if (onSuccess) onSuccess(res);
     } catch (err) {
       setStatus('error');
-      setErrorMessage(err.message || 'Something went wrong. Please try calling the centre directly.');
+      setErrorMessage(
+        err.message || 'Something went wrong. Please try calling the centre directly.'
+      );
     }
   };
 
@@ -77,10 +87,10 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
           <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </div>
         <h3 className="mt-4 text-xl font-semibold text-[#252E30] sm:text-2xl">
-          Enquiry Received &amp; Prepared
+          Enquiry Submitted
         </h3>
         <p className="mx-auto mt-2 max-w-md text-sm text-[#526063]">
-          Your enquiry for <strong>{enquiry.course}</strong> has been recorded. Connect with our admission desk on WhatsApp to receive immediate batch timings and fee structure.
+          Your enquiry for <strong>{enquiry.course}</strong> has been saved. You can also connect on WhatsApp or call for immediate batch timings.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -109,7 +119,9 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
             <div><span className="text-[#526063]">Name:</span> {enquiry.name}</div>
             <div><span className="text-[#526063]">Phone:</span> {enquiry.phone}</div>
             <div><span className="text-[#526063]">Course:</span> {enquiry.course}</div>
-            {enquiry.email && <div><span className="text-[#526063]">Email:</span> {enquiry.email}</div>}
+            {enquiry.enquiryId && (
+              <div><span className="text-[#526063]">Ref:</span> {enquiry.enquiryId}</div>
+            )}
           </div>
           {enquiry.message && (
             <div className="mt-2">
@@ -134,32 +146,38 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className={`rounded-3xl border border-[#252E30]/16 bg-[#FAF7F3] p-6 shadow-xs sm:p-8 ${className}`}
+      className={`rounded-3xl border border-[#252E30]/16 bg-[#FAF7F3] ${
+        compact ? 'p-5 sm:p-6' : 'p-6 sm:p-8'
+      } ${className}`}
       noValidate
     >
-      <h3 className="text-xl font-semibold text-[#252E30]">
-        Send an Online Enquiry
-      </h3>
-      <p className="mt-1 text-sm text-[#526063]">
-        Leave your details and we will get back to you with syllabus, fee structure and upcoming batches.
-      </p>
+      {!compact && (
+        <>
+          <h3 className="text-xl font-semibold text-[#252E30]">
+            Send an Online Enquiry
+          </h3>
+          <p className="mt-1 text-sm text-[#526063]">
+            Leave your details and we will get back to you with syllabus, fee structure and upcoming batches.
+          </p>
+        </>
+      )}
 
       {status === 'error' && (
         <div
-          className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-sm text-rose-800"
+          className={`${compact ? 'mb-4' : 'mt-4'} rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-sm text-rose-800`}
           role="alert"
         >
           {errorMessage}
         </div>
       )}
 
-      <div className="mt-6 space-y-4">
+      <div className={`${compact ? 'space-y-3.5' : 'mt-6 space-y-4'}`}>
         <div>
-          <label htmlFor="enquiry-name" className="block text-sm font-medium text-[#252E30]">
+          <label htmlFor={`enquiry-name-${source}`} className="block text-sm font-medium text-[#252E30]">
             Full Name <span className="text-rose-600">*</span>
           </label>
           <input
-            id="enquiry-name"
+            id={`enquiry-name-${source}`}
             name="name"
             type="text"
             required
@@ -171,11 +189,11 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
         </div>
 
         <div>
-          <label htmlFor="enquiry-phone" className="block text-sm font-medium text-[#252E30]">
+          <label htmlFor={`enquiry-phone-${source}`} className="block text-sm font-medium text-[#252E30]">
             Phone Number <span className="text-rose-600">*</span>
           </label>
           <input
-            id="enquiry-phone"
+            id={`enquiry-phone-${source}`}
             name="phone"
             type="tel"
             required
@@ -187,11 +205,11 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
         </div>
 
         <div>
-          <label htmlFor="enquiry-email" className="block text-sm font-medium text-[#252E30]">
+          <label htmlFor={`enquiry-email-${source}`} className="block text-sm font-medium text-[#252E30]">
             Email Address (Optional)
           </label>
           <input
-            id="enquiry-email"
+            id={`enquiry-email-${source}`}
             name="email"
             type="email"
             value={formData.email}
@@ -202,11 +220,11 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
         </div>
 
         <div>
-          <label htmlFor="enquiry-course" className="block text-sm font-medium text-[#252E30]">
+          <label htmlFor={`enquiry-course-${source}`} className="block text-sm font-medium text-[#252E30]">
             Course of Interest
           </label>
           <select
-            id="enquiry-course"
+            id={`enquiry-course-${source}`}
             name="course"
             value={formData.course}
             onChange={handleChange}
@@ -222,13 +240,13 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
         </div>
 
         <div>
-          <label htmlFor="enquiry-message" className="block text-sm font-medium text-[#252E30]">
+          <label htmlFor={`enquiry-message-${source}`} className="block text-sm font-medium text-[#252E30]">
             Message / Query (Optional)
           </label>
           <textarea
-            id="enquiry-message"
+            id={`enquiry-message-${source}`}
             name="message"
-            rows={3}
+            rows={compact ? 2 : 3}
             value={formData.message}
             onChange={handleChange}
             placeholder="Ask about batch timings, fees, or course details..."
@@ -240,7 +258,7 @@ export default function EnquiryForm({ initialCourse = '', className = '' }) {
       <button
         type="submit"
         disabled={status === 'submitting'}
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#252E30] px-6 py-2.5 text-sm font-semibold text-[#FAF7F3] transition-all duration-200 hover:bg-[#236B79] hover:shadow-md active:scale-[0.99] disabled:opacity-70"
+        className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#252E30] px-6 py-2.5 text-sm font-semibold text-[#FAF7F3] transition-all duration-200 hover:bg-[#236B79] hover:shadow-md active:scale-[0.99] disabled:opacity-70"
       >
         {status === 'submitting' ? (
           <>

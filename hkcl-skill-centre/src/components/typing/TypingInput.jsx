@@ -5,26 +5,33 @@ export default function TypingInput({
   onChange,
   disabled,
   status,
+  mode = 'test',
   inputRef,
+  onSubmit,
   onRestart,
+  onChangePassage,
 }) {
   const statusHelper =
     status === 'idle'
-      ? 'Start typing to begin the timer.'
+      ? mode === 'practice'
+        ? 'Start typing to begin practice.'
+        : 'Start typing to begin the timer.'
       : status === 'running'
-        ? 'Test in progress. Backspace is enabled.'
-        : 'Test completed.';
+        ? mode === 'practice'
+          ? 'Practice in progress.'
+          : 'Test in progress.'
+        : 'Session completed.';
 
   return (
     <div>
       <label htmlFor="typing-test-input" className="sr-only">
-        Typing test input
+        Typing input area
       </label>
 
       <textarea
         ref={inputRef}
         id="typing-test-input"
-        rows={4}
+        rows={5}
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
@@ -35,25 +42,32 @@ export default function TypingInput({
         autoCapitalize="off"
         placeholder={
           disabled
-            ? 'Time is up.'
+            ? 'Session finished.'
             : 'Click here and start typing the passage above...'
         }
-        className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-base leading-relaxed text-brand-950 placeholder:font-sans placeholder:text-slate-400 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
+        className="w-full resize-none rounded-2xl border border-[#252E30]/22 bg-white px-5 py-4 text-base leading-relaxed text-[#252E30] placeholder:text-[#526063]/60 transition-colors focus:border-[#31869B] focus:outline-none focus:ring-3 focus:ring-[#31869B]/20 disabled:cursor-not-allowed disabled:bg-[#FAF7F3] disabled:text-[#526063] sm:text-lg"
       />
 
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-600">
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-[#526063]">
           {statusHelper} ({value.length} {value.length === 1 ? 'char' : 'chars'})
         </p>
 
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={onRestart}
-          className="shrink-0"
-        >
-          Restart Test
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {status === 'running' && onSubmit && (
+            <Button variant="primary" size="sm" onClick={onSubmit}>
+              {mode === 'practice' ? 'Finish Practice' : 'Submit Test'}
+            </Button>
+          )}
+          <Button variant="secondary" size="sm" onClick={onRestart}>
+            Restart
+          </Button>
+          {onChangePassage && (
+            <Button variant="secondary" size="sm" onClick={onChangePassage}>
+              Change Passage
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

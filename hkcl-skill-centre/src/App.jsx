@@ -6,6 +6,9 @@ import ScrollToTop from './components/ScrollToTop.jsx';
 import AmbientBackground from './components/AmbientBackground.jsx';
 import WhatsAppButton from './components/WhatsAppButton.jsx';
 import FloatingSocialBar from './components/FloatingSocialBar.jsx';
+import FloatingEnquireButton from './components/FloatingEnquireButton.jsx';
+import EnquiryModal from './components/EnquiryModal.jsx';
+import { EnquiryProvider } from './context/EnquiryContext.jsx';
 import Home from './pages/Home.jsx';
 import About from './pages/About.jsx';
 import Courses from './pages/Courses.jsx';
@@ -19,15 +22,19 @@ import TypingTest from './pages/TypingTest.jsx';
 export default function App() {
   const location = useLocation();
   const isTypingPage = location.pathname === '/typing-test';
+  const isContactPage = location.pathname === '/contact';
 
   return (
     // reducedMotion="user": Framer Motion animations switch off automatically
     // for visitors who have "reduce motion" enabled in their system settings.
     <MotionConfig reducedMotion="user">
-      <AmbientBackground />
-      <ScrollToTop />
-      {!isTypingPage && <WhatsAppButton />}
-      {!isTypingPage && <FloatingSocialBar />}
+      <EnquiryProvider>
+        <AmbientBackground />
+        <ScrollToTop />
+        <EnquiryModal />
+        {!isTypingPage && <WhatsAppButton />}
+        {!isTypingPage && !isContactPage && <FloatingEnquireButton />}
+        {!isTypingPage && <FloatingSocialBar />}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-900 focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
@@ -82,6 +89,7 @@ export default function App() {
         </motion.div>
       </main>
       <Footer />
+      </EnquiryProvider>
     </MotionConfig>
   );
 }

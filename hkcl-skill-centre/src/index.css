@@ -226,6 +226,19 @@
   animation: editorial-float-slow 8s ease-in-out infinite;
 }
 
+@keyframes editorial-blink {
+  0%, 49%, 100% {
+    opacity: 1;
+  }
+  50%, 99% {
+    opacity: 0.25;
+  }
+}
+
+.animate-editorial-blink {
+  animation: editorial-blink 2.4s ease-in-out infinite;
+}
+
 /* FAQ accordion: hide the default marker, the chevron is drawn in JSX. */
 details > summary {
   list-style: none;

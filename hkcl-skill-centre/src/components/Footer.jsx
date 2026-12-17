@@ -4,6 +4,7 @@ import Container from './Container.jsx';
 import Brand from './Brand.jsx';
 import Button from './Button.jsx';
 import { ContactMobileIllustration } from './EditorialIllustrations.jsx';
+import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import { siteConfig } from '../data/siteConfig.js';
 import {
   getAddressLines,
@@ -41,6 +42,7 @@ const linkStyle =
 
 export default function Footer() {
   const { contact, social } = siteConfig;
+  const { openEnquiry } = useEnquiryModal();
 
   const tel = getTelHref();
   const whatsapp = getWhatsAppHref();
@@ -94,7 +96,11 @@ export default function Footer() {
               Reach out to our Barnala Road centre in Sirsa for syllabus details, fee structure, and upcoming batch timings.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button to="/contact" variant="primary" size="lg">
+              <Button
+                onClick={() => openEnquiry({ source: 'footer-cta' })}
+                variant="primary"
+                size="lg"
+              >
                 <span>Send an Enquiry</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Button>

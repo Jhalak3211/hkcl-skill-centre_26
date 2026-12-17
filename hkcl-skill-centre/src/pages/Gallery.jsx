@@ -1,11 +1,16 @@
+import { ArrowRight } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
+import Button from '../components/Button.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import Gallery from '../components/Gallery.jsx';
-import { OverlapSection } from '../components/MotionReveal.jsx';
+import { OverlapSection, ScrollReveal } from '../components/MotionReveal.jsx';
+import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import { siteConfig } from '../data/siteConfig.js';
 
 export default function GalleryPage() {
+  const { openEnquiry } = useEnquiryModal();
+
   return (
     <>
       <Seo
@@ -27,8 +32,29 @@ export default function GalleryPage() {
         </Container>
       </section>
 
-      <OverlapSection surface="light" className="pb-16 sm:pb-24">
+      <OverlapSection surface="light" className="pb-16 sm:pb-20">
         <Gallery />
+
+        <Container className="pt-12 sm:pt-14">
+          <ScrollReveal className="editorial-cream-panel flex flex-col justify-between gap-4 rounded-[2rem] p-6 sm:flex-row sm:items-center sm:p-8">
+            <div>
+              <h2 className="text-lg font-semibold text-[#252E30] sm:text-xl">
+                Want to visit our computer labs?
+              </h2>
+              <p className="mt-1 text-sm text-[#526063]">
+                Book a counselling visit or ask about upcoming classroom batches.
+              </p>
+            </div>
+            <Button
+              onClick={() => openEnquiry({ source: 'gallery-page' })}
+              variant="primary"
+              className="shrink-0"
+            >
+              <span>Enquire Now</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </ScrollReveal>
+        </Container>
       </OverlapSection>
     </>
   );
