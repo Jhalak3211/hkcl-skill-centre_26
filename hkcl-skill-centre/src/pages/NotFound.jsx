@@ -9,15 +9,15 @@ export default function NotFound() {
       <Seo title="Page not found" noindex />
       <Container className="py-20 text-center sm:py-28">
         <FadeIn>
-          <p className="font-display text-6xl font-semibold text-brand-300 dark:text-brand-700 sm:text-7xl" aria-hidden="true">
+          <p className="font-display text-6xl font-semibold text-[#D1B8AB] sm:text-7xl" aria-hidden="true">
             404
           </p>
-          <h1 className="mt-4 text-3xl font-semibold text-brand-950 dark:text-white sm:text-4xl">Page not found</h1>
-          <p className="mx-auto mt-4 max-w-md text-muted dark:text-slate-400">
+          <h1 className="mt-4 text-3xl font-semibold text-[#252E30] sm:text-4xl">Page not found</h1>
+          <p className="mx-auto mt-4 max-w-md text-[#526063]">
             The page you are looking for does not exist or has moved. Go back to the homepage or browse our courses.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button to="/" size="lg">
+            <Button to="/" variant="primary" size="lg">
               Back to homepage
             </Button>
             <Button to="/courses" variant="secondary" size="lg">

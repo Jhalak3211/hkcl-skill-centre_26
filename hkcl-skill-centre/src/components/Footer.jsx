@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import Container from './Container.jsx';
+import Brand from './Brand.jsx';
+import Button from './Button.jsx';
+import { ContactMobileIllustration } from './EditorialIllustrations.jsx';
 import { siteConfig } from '../data/siteConfig.js';
 import {
   getAddressLines,
@@ -19,6 +22,7 @@ const quickLinks = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/courses', label: 'Courses' },
+  { to: '/typing-test', label: 'Typing Test' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -30,11 +34,10 @@ const programmeLinks = [
   { to: '/courses?category=hcoc', label: 'HCOC courses' },
 ];
 
-const headingStyle =
-  'text-sm font-semibold tracking-wide text-white sm:text-base';
+const headingStyle = 'text-xs font-semibold uppercase tracking-[0.14em] text-[#F4E9DF]/80';
 
 const linkStyle =
-  'inline-flex min-h-8 items-center rounded-sm text-sm leading-5 text-brand-200 transition-colors hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400';
+  'inline-flex min-h-8 items-center rounded-sm text-sm leading-5 text-[#FAF7F3]/90 transition-colors hover:text-[#F4E9DF] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]';
 
 export default function Footer() {
   const { contact, social } = siteConfig;
@@ -50,21 +53,18 @@ export default function Footer() {
       label: 'Facebook',
       ariaLabel: 'Follow HKCL Skill Centre on Facebook (opens in new tab)',
       icon: FacebookIcon,
-      hoverClass: 'hover:bg-[#1877F2] hover:text-white',
     },
     {
       href: social.instagram,
       label: 'Instagram',
       ariaLabel: 'Follow HKCL Skill Centre on Instagram (opens in new tab)',
       icon: InstagramIcon,
-      hoverClass: 'hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white',
     },
     {
       href: social.whatsappChannel,
       label: 'WhatsApp Channel',
       ariaLabel: 'Join HKCL Skill Centre official WhatsApp Channel (opens in new tab)',
       icon: WhatsAppIcon,
-      hoverClass: 'hover:bg-[#25D366] hover:text-white',
     },
     ...(social.youtube
       ? [
@@ -73,46 +73,56 @@ export default function Footer() {
             label: 'YouTube',
             ariaLabel: 'Subscribe to HKCL Skill Centre on YouTube (opens in new tab)',
             icon: YouTubeIcon,
-            hoverClass: 'hover:bg-[#FF0000] hover:text-white',
           },
         ]
       : []),
   ].filter((item) => item.href);
 
   return (
-    <footer className="on-dark mt-12 bg-brand-950 text-brand-100 sm:mt-16">
-      {/* Main footer */}
-      <Container className="py-8 sm:py-9 lg:py-10">
-        <div className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_1fr_1.2fr] lg:gap-x-10 lg:gap-y-0">
+    <footer className="on-dark band-teal-peach mt-16 text-[#FAF7F3] sm:mt-20">
+      {/* Editorial CTA Band */}
+      <Container className="pt-12 pb-10 sm:pt-16 sm:pb-12">
+        <div className="grid items-center gap-8 rounded-[2rem] border border-white/15 bg-[#252E30]/15 p-6 backdrop-blur-xs sm:p-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F4E9DF]">
+              Admissions &amp; Batch Enquiry
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#FAF7F3] sm:text-4xl">
+              Still have questions?
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#F4E9DF]/90 sm:text-base">
+              Reach out to our Barnala Road centre in Sirsa for syllabus details, fee structure, and upcoming batch timings.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button to="/contact" variant="primary" size="lg">
+                <span>Send an Enquiry</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Button>
+              {whatsapp && (
+                <Button href={whatsapp} variant="onDark" size="lg">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>WhatsApp Chat</span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="hidden justify-center lg:flex">
+            <ContactMobileIllustration className="h-56 w-auto" />
+          </div>
+        </div>
+      </Container>
+
+      {/* Main footer links & details */}
+      <Container className="border-t border-white/15 py-10 sm:py-12">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.9fr_1.2fr] lg:gap-x-10">
           {/* Brand and address */}
           <div className="min-w-0">
-            <Link
-              to="/"
-              aria-label={`${siteConfig.name}, home`}
-              className="inline-flex max-w-full items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-            >
-              <img
-                src="/images/hkcl-brand-logo.png"
-                alt={siteConfig.logo.alt || `${siteConfig.name} logo`}
-                className="h-20 w-auto sm:h-24 sm:w-auto shrink-0 rounded-2xl bg-white object-contain p-2 shadow-sm"
-              />
-
-              <span className="min-w-0">
-                <span className="block text-base font-bold leading-tight text-white sm:text-lg">
-                  {siteConfig.name}
-                </span>
-                <span className="mt-1 block text-xs text-brand-300 sm:text-sm">
-                  {siteConfig.locationName}
-                </span>
-              </span>
-            </Link>
+            <Brand onDark />
 
             {addressLines.length > 0 && (
-              <address className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-[2rem] text-brand-200 not-italic">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0"
-                  aria-hidden="true"
-                />
+              <address className="mt-4 flex min-w-0 items-start gap-2.5 text-sm leading-relaxed text-[#F4E9DF]/85 not-italic">
+                <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#D1B8AB]" aria-hidden="true" />
                 <span className="min-w-0">
                   {addressLines.map((line, index) => (
                     <span key={`${line}-${index}`} className="block">
@@ -127,7 +137,7 @@ export default function Footer() {
           {/* Quick links */}
           <nav aria-label="Footer quick links" className="min-w-0">
             <h2 className={headingStyle}>Quick Links</h2>
-            <ul className="mt-3 space-y-1">
+            <ul className="mt-3.5 space-y-1.5">
               {quickLinks.map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className={linkStyle}>
@@ -140,8 +150,8 @@ export default function Footer() {
 
           {/* Programmes */}
           <nav aria-label="Footer programmes" className="min-w-0">
-            <h2 className={headingStyle}>Our Programmes</h2>
-            <ul className="mt-3 space-y-1">
+            <h2 className={headingStyle}>Programmes</h2>
+            <ul className="mt-3.5 space-y-1.5">
               {programmeLinks.map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className={linkStyle}>
@@ -156,14 +166,11 @@ export default function Footer() {
           <div className="min-w-0">
             <h2 className={headingStyle}>Get in Touch</h2>
 
-            <ul className="mt-3 space-y-1">
+            <ul className="mt-3.5 space-y-2">
               {tel && (
                 <li>
                   <a href={tel} className={linkStyle}>
-                    <Phone
-                      className="mr-2 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
+                    <Phone className="mr-2 h-4 w-4 shrink-0 text-[#D1B8AB]" aria-hidden="true" />
                     <span>{contact.phoneDisplay}</span>
                   </a>
                 </li>
@@ -171,70 +178,49 @@ export default function Footer() {
 
               {whatsapp && (
                 <li>
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkStyle}
-                  >
-                    <MessageCircle
-                      className="mr-2 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    WhatsApp Chat
+                  <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={linkStyle}>
+                    <MessageCircle className="mr-2 h-4 w-4 shrink-0 text-[#D1B8AB]" aria-hidden="true" />
+                    <span>WhatsApp Chat</span>
                   </a>
                 </li>
               )}
 
               {mailto && (
                 <li>
-                  <a
-                    href={mailto}
-                    className={`${linkStyle} max-w-full`}
-                  >
-                    <Mail
-                      className="mr-2 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
+                  <a href={mailto} className={`${linkStyle} max-w-full`}>
+                    <Mail className="mr-2 h-4 w-4 shrink-0 text-[#D1B8AB]" aria-hidden="true" />
                     <span className="break-all">{contact.email}</span>
                   </a>
                 </li>
               )}
             </ul>
 
-            {/* Social Media Links Section in Footer */}
             {socialLinks.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-white/10">
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand-300">
-                  Follow Us Online
-                </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  {socialLinks.map(({ href, label, ariaLabel, icon: Icon, hoverClass }) => (
-                    <a
-                      key={label}
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={ariaLabel}
-                      title={label}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-brand-100 shadow-xs backdrop-blur-xs transition-all duration-200 hover:scale-105 ${hoverClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </a>
-                  ))}
-                </div>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                {socialLinks.map(({ href, label, ariaLabel, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={ariaLabel}
+                    title={label}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FAF7F3] transition-all duration-200 hover:scale-105 hover:bg-[#F4E9DF] hover:text-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                ))}
               </div>
             )}
           </div>
         </div>
       </Container>
 
-      {/* Copyright and disclaimer */}
-      <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-2 py-3 text-xs leading-5 text-brand-200 sm:flex-row sm:items-center sm:justify-between">
-          <p className="shrink-0">
-            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
-          </p>
+      {/* Copyright bar */}
+      <div className="border-t border-white/15 bg-[#252E30]/20">
+        <Container className="flex flex-col gap-2 py-4 text-xs text-[#F4E9DF]/80 sm:flex-row sm:items-center sm:justify-between sm:pr-40">
+          <p>&copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
+          <p>Barnala Road, {siteConfig.locationName}</p>
         </Container>
       </div>
     </footer>

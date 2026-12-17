@@ -203,12 +203,12 @@ export default function TypingTest() {
   return (
     <>
       <Seo
-        title="HKCL Typing Speed Test"
+        title="Typing Speed Test"
         path="/typing-test"
-        description="Practice and measure your English typing speed (WPM) and accuracy with the HKCL Skill Centre Typing Speed Test."
+        description="Practice and measure your English typing speed (WPM) and accuracy with our interactive Typing Speed Test."
       />
 
-      <section className="bg-white py-6 sm:py-8">
+      <section className="bg-[#FAF7F3] py-8 sm:py-10">
         <Container className="max-w-4xl space-y-4 sm:space-y-5">
           <TypingTestHeader />
 
@@ -224,12 +224,12 @@ export default function TypingTest() {
             />
           ) : (
             <>
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <div className="space-y-3 rounded-2xl border border-[#252E30]/15 bg-[#F4E9DF]/55 p-4 sm:p-5">
                 <DurationSelector
                   selectedDuration={durationSeconds}
                   onSelectDuration={handleSelectDuration}
                 />
-                <div className="border-t border-slate-200 pt-3">
+                <div className="border-t border-[#252E30]/12 pt-3">
                   <TargetWpmSelector
                     targetWpm={targetWpm}
                     onSelectTargetWpm={setTargetWpm}

@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import Container from './Container.jsx';
 import SectionHeading from './SectionHeading.jsx';
-import { FadeIn, FadeInStagger, FadeInItem } from './MotionReveal.jsx';
+import { ScrollReveal, StaggerReveal, StaggerItem } from './MotionReveal.jsx';
 import { siteConfig } from '../data/siteConfig.js';
 import {
   FacebookIcon,
@@ -19,50 +19,34 @@ export default function SocialSection() {
       name: 'Instagram',
       handle: '@hkclachariyainstitution',
       href: social.instagram,
-      cta: 'Follow on Instagram',
+      cta: 'Follow',
       icon: InstagramIcon,
-      cardHover: 'hover:border-[#DD2A7B]/40 hover:shadow-xl hover:shadow-[#DD2A7B]/10',
-      iconHover: 'group-hover:bg-gradient-to-tr group-hover:from-[#F58529] group-hover:via-[#DD2A7B] group-hover:to-[#8134AF] group-hover:text-white group-hover:shadow-md group-hover:shadow-pink-500/20',
-      handleHover: 'group-hover:text-[#DD2A7B]',
-      btnHover: 'group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-[#833AB4] group-hover:via-[#FD1D1D] group-hover:to-[#F77737] group-hover:text-white group-hover:shadow-md',
     },
     {
       id: 'facebook',
       name: 'Facebook',
-      handle: 'HKCL Skill Centre Achariya',
+      handle: 'Achariya Skill Centre Page',
       href: social.facebook,
-      cta: 'Follow on Facebook',
+      cta: 'Follow',
       icon: FacebookIcon,
-      cardHover: 'hover:border-[#1877F2]/40 hover:shadow-xl hover:shadow-[#1877F2]/10',
-      iconHover: 'group-hover:bg-[#1877F2] group-hover:text-white group-hover:shadow-md group-hover:shadow-blue-500/20',
-      handleHover: 'group-hover:text-[#1877F2]',
-      btnHover: 'group-hover:border-transparent group-hover:bg-[#1877F2] group-hover:text-white group-hover:shadow-md',
     },
     {
       id: 'whatsapp-channel',
       name: 'WhatsApp Channel',
-      handle: 'HKCL Official Channel',
+      handle: 'Batch & Exam Updates',
       href: social.whatsappChannel,
-      cta: 'Join Channel',
+      cta: 'Join',
       icon: WhatsAppIcon,
-      cardHover: 'hover:border-[#25D366]/40 hover:shadow-xl hover:shadow-[#25D366]/10',
-      iconHover: 'group-hover:bg-[#25D366] group-hover:text-white group-hover:shadow-md group-hover:shadow-emerald-500/20',
-      handleHover: 'group-hover:text-[#25D366]',
-      btnHover: 'group-hover:border-transparent group-hover:bg-[#25D366] group-hover:text-white group-hover:shadow-md',
     },
     ...(social.youtube
       ? [
           {
             id: 'youtube',
             name: 'YouTube',
-            handle: 'HKCL Skill Centre',
+            handle: 'Learning Highlights',
             href: social.youtube,
-            cta: 'Subscribe on YouTube',
+            cta: 'Subscribe',
             icon: YouTubeIcon,
-            cardHover: 'hover:border-[#FF0000]/40 hover:shadow-xl hover:shadow-[#FF0000]/10',
-            iconHover: 'group-hover:bg-[#FF0000] group-hover:text-white group-hover:shadow-md group-hover:shadow-red-500/20',
-            handleHover: 'group-hover:text-[#FF0000]',
-            btnHover: 'group-hover:border-transparent group-hover:bg-[#FF0000] group-hover:text-white group-hover:shadow-md',
           },
         ]
       : []),
@@ -71,68 +55,53 @@ export default function SocialSection() {
   if (channels.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="social-heading"
-      className="pt-16 sm:pt-20"
-    >
+    <section aria-labelledby="social-heading" className="pt-16 sm:pt-20">
       <Container>
-        <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <SectionHeading
-            id="social-heading"
-            title="Stay Connected With HKCL"
-            intro="Follow our official social media channels for real-time announcements, student projects, batch schedules and learning tips."
-          />
-        </FadeIn>
+        <div className="rounded-[2.25rem] border border-[#252E30]/15 bg-[#D1B8AB]/28 p-6 sm:p-10 lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12 lg:p-14">
+          <ScrollReveal>
+            <SectionHeading
+              id="social-heading"
+              eyebrow="Community"
+              title="Stay connected"
+              intro="Follow our official channels for batch schedules, student work, and practical learning updates."
+            />
+          </ScrollReveal>
 
-        <FadeInStagger className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {channels.map((ch) => {
-            const Icon = ch.icon;
-            return (
-              <FadeInItem key={ch.id}>
-                <a
-                  href={ch.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${ch.cardHover}`}
-                >
-                  <div>
-                    {/* Header: Icon (Normal neutral initially, brand colors on hover) & Top Arrow indicator */}
-                    <div className="flex items-center justify-between">
-                      <div
-                        className={`grid h-12 w-12 place-items-center rounded-xl bg-slate-100 text-slate-700 shadow-2xs transition-all duration-300 group-hover:scale-105 ${ch.iconHover}`}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <div className="rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-400 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:border-slate-300 group-hover:text-slate-800">
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          <StaggerReveal staggerDelay={0.12} className="mt-8 divide-y divide-[#252E30]/12 overflow-hidden rounded-3xl border border-[#252E30]/15 bg-[#FAF7F3] lg:mt-0">
+            {channels.map((ch) => {
+              const Icon = ch.icon;
+              return (
+                <StaggerItem key={ch.id}>
+                  <a
+                    href={ch.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-200 hover:bg-[#F4E9DF]/70 sm:px-6 sm:py-5"
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#252E30]/12 bg-[#F4E9DF] text-[#236B79] transition-colors duration-200 group-hover:bg-[#31869B] group-hover:text-white">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="truncate font-display text-base font-semibold text-[#252E30] sm:text-lg">
+                          {ch.name}
+                        </h3>
+                        <p className="truncate text-xs font-medium text-[#526063] sm:text-sm">
+                          {ch.handle}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Channel name & handle */}
-                    <div className="mt-5">
-                      <h3 className="font-display text-lg font-bold text-brand-950 transition-colors sm:text-xl">
-                        {ch.name}
-                      </h3>
-                      <p className={`mt-1 text-sm font-medium text-slate-500 transition-colors duration-300 ${ch.handleHover}`}>
-                        {ch.handle}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* CTA button (Normal neutral initially, brand colors on hover) */}
-                  <div className="mt-6 pt-2">
-                    <div
-                      className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-all duration-300 group-hover:shadow-md ${ch.btnHover}`}
-                    >
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#252E30]/18 bg-white px-4 py-1.5 text-xs font-semibold text-[#252E30] transition-all duration-200 group-hover:border-[#252E30] group-hover:bg-[#252E30] group-hover:text-[#FAF7F3] sm:text-sm">
                       <span>{ch.cta}</span>
-                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                    </div>
-                  </div>
-                </a>
-              </FadeInItem>
-            );
-          })}
-        </FadeInStagger>
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </a>
+                </StaggerItem>
+              );
+            })}
+          </StaggerReveal>
+        </div>
       </Container>
     </section>
   );

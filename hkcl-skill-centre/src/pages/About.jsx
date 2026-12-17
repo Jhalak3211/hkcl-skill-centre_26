@@ -1,34 +1,44 @@
+import { ArrowRight, Award, GraduationCap, Monitor } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
 import Button from '../components/Button.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import ImagePlaceholder from '../components/ImagePlaceholder.jsx';
-import { FadeIn, FadeInStagger, FadeInItem } from '../components/MotionReveal.jsx';
+import { SyllabusStudyIllustration } from '../components/EditorialIllustrations.jsx';
+import {
+  ScrollReveal,
+  StaggerReveal,
+  StaggerItem,
+  StickyVisualSection,
+  OverlapSection,
+} from '../components/MotionReveal.jsx';
 import { galleryImages } from '../data/gallery.js';
 import { siteConfig } from '../data/siteConfig.js';
-import { Monitor, GraduationCap, Award } from 'lucide-react';
-// Statements regarding centre offerings
+
 const offerings = [
   {
+    num: '01',
     title: 'HS-CIT programmes',
-    text: 'Computer and digital skills courses in three lengths: 3 months, 6 months and 1 year.',
+    text: 'Complete computer and digital skills courses in three lengths: 3 months, 6 months, and 1 year.',
   },
   {
-    title: 'HCOC career-oriented courses',
-    text: "HKCL's Career Oriented Course series, built to bridge college and careers through employability skills.",
+    num: '02',
+    title: 'Career-oriented courses',
+    text: 'Focused HCOC modules built to bridge college learning and workplace employability.',
   },
   {
-    title: 'Typing and short courses',
-    text: 'Standalone courses such as Typing Skills, listed on the courses page.',
+    num: '03',
+    title: 'Typing & short courses',
+    text: 'Dedicated bilingual typing practice and standalone skill courses.',
   },
 ];
 
 const approach = [
-  'Practical digital knowledge that learners can use at work and in daily life',
+  'Practical digital knowledge learners can apply at work and in daily life',
   'Job-oriented content, including MS Office 365 with AI tools in HS-CIT',
-  'Online and offline batches for HS-CIT',
-  'Smart classes that use audio and video teaching',
-  'Teaching in English and Hindi for HS-CIT',
+  'Online and offline batch options for HS-CIT',
+  'Smart classrooms using audio and video instruction',
+  'Bilingual teaching and typing practice in English and Hindi',
 ];
 
 export default function About() {
@@ -42,221 +52,226 @@ export default function About() {
         description={`About ${siteConfig.name} in ${siteConfig.locationName}: practical computer education, HS-CIT and HCOC courses, and typing training.`}
       />
 
-      <section className="border-b border-brand-100/80 bg-white/70 backdrop-blur-md">
-        <Container className="py-12 sm:py-16">
-          <FadeIn>
-            <SectionHeading
-              as="h1"
-              size="lg"
-              title={`About ${siteConfig.name}`}
-              intro="Computer education and skill development training for students, job seekers and working professionals in Sirsa."
-            />
-          </FadeIn>
-        </Container>
-      </section>
-
-      
-{/* What the centre does */}
-<section
-  aria-labelledby="who-title"
-  className="pt-12 sm:pt-16"
->
-  <Container>
-    <FadeIn className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-
-      {/* Left column: heading and feature highlights */}
-      <div>
-        <SectionHeading
-          id="who-title"
-          title="What the centre does"
-        />
-
-        <p className="mt-4 max-w-md text-base leading-7 text-slate-600">
-          Practical computer education and digital skills to help learners
-          build confidence in an increasingly digital world.
-        </p>
-
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-white/80 p-3 sm:p-4">
-            <Monitor
-              className="mt-0.5 h-5 w-5 shrink-0 text-orange-600"
-              aria-hidden="true"
-            />
-            <div>
-              <h3 className="text-sm font-semibold leading-5 text-brand-950">
-                Computer Education
-              </h3>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
-                Computer courses and digital literacy.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-white/80 p-3 sm:p-4">
-            <GraduationCap
-              className="mt-0.5 h-5 w-5 shrink-0 text-orange-600"
-              aria-hidden="true"
-            />
-            <div>
-              <h3 className="text-sm font-semibold leading-5 text-brand-950">
-                Skill Development
-              </h3>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
-                Practical, career-oriented learning.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right column: description and certification information */}
-      <div className="min-w-0 space-y-4">
-        <p className="text-base leading-7 text-slate-700">
-          {siteConfig.name} provides computer education and skill development
-          training that gives students practical digital knowledge. The centre
-          offers computer courses, IT training, digital literacy and
-          career-oriented programmes designed to develop technical skills and
-          support employability.
-        </p>
-
-        <p className="text-base leading-7 text-slate-700">
-          Courses are linked to HKCL. HS-CIT programmes and 120-hour HCOC
-          courses carry the certifications described by the centre and its
-          applicable course information.
-        </p>
-
-        <div className="rounded-xl border border-brand-100 bg-slate-50 p-4 sm:p-5">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-orange-600 ring-1 ring-brand-100">
-              <Award className="h-5 w-5" aria-hidden="true" />
-            </div>
-
-            <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-brand-950">
-                Courses and certification
-              </h3>
-
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                Explore HS-CIT and HCOC programmes to learn about their
-                course content, duration and applicable certification details.
-              </p>
-
-              <Button to="/courses" className="mt-3">
-                Explore courses
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </FadeIn>
-  </Container>
-</section>
-
-
-      {/* What you can study */}
-      <section aria-labelledby="offer-title" className="pt-14 sm:pt-16">
-        <Container>
-          <FadeIn>
-            <SectionHeading id="offer-title" title="What you can study" />
-          </FadeIn>
-          <FadeInStagger className="mt-8 grid gap-6 md:grid-cols-3" as="dl">
-            {offerings.map((offering) => (
-              <FadeInItem
-                key={offering.title}
-                className="group rounded-2xl border-l-4 border-l-brand-600 border border-brand-100/80 bg-white/80 p-6 shadow-xs backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-l-brand-700 hover:bg-white hover:shadow-lg hover:shadow-brand-900/5"
-              >
-                <dt className="font-display text-lg font-semibold text-brand-950 transition-colors group-hover:text-brand-900">
-                  {offering.title}
-                </dt>
-                <dd className="mt-2 text-sm leading-relaxed text-slate-600">{offering.text}</dd>
-              </FadeInItem>
-            ))}
-          </FadeInStagger>
-          <FadeIn delay={0.2}>
-            <Button to="/courses" className="mt-8">
-              View all courses
-            </Button>
-          </FadeIn>
-        </Container>
-      </section>
-
-      {/* Learning approach and facilities */}
-      <section aria-labelledby="approach-title" className="pt-14 sm:pt-16">
-        <Container>
-          <FadeIn className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+      {/* Asymmetrical Hero */}
+      <section className="on-dark hero-teal-peach">
+        <Container className="pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-18 lg:pb-28">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
             <div>
               <SectionHeading
-                id="approach-title"
-                title="Learning approach and facilities"
-                intro="Practical, career-focused learning environment."
+                as="h1"
+                size="lg"
+                onDark
+                eyebrow="About the Centre"
+                title="Practical digital skills for work and study"
+                intro="Computer education and career-oriented skill training for students, job seekers, and working professionals in Sirsa."
               />
-              <ul className="mt-6 space-y-3 text-slate-700">
-                {approach.map((point) => (
-                  <li key={point} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
 
-            {/* Centre photographs with clearly visible captions */}
-            <div className="grid gap-5 sm:grid-cols-2">
-              {photos.length > 0
-                ? photos.map((image) => (
-                    <div
-                      key={image.src}
-                      className="group overflow-hidden rounded-2xl border border-brand-100/90 bg-white/80 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-brand-300 hover:shadow-md"
-                    >
-                      <div className="aspect-[4/3] w-full overflow-hidden bg-brand-50">
-                        <img
-                          src={image.src}
-                          alt={image.alt}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      </div>
-                      <div className="p-4 text-left">
-                        <h3 className="font-semibold text-sm text-brand-950">
-                          {image.title}
-                        </h3>
-                        {image.caption && (
-                          <p className="mt-1 text-xs text-slate-500">
-                            {image.caption}
-                          </p>
-                        )}
-                      </div>
+            <div className="hidden rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-xs lg:flex lg:items-center lg:gap-5">
+              <SyllabusStudyIllustration className="h-32 w-auto shrink-0" />
+              <div className="text-sm leading-relaxed text-[#F4E9DF]/95">
+                <p className="font-semibold text-[#FAF7F3]">Barnala Road, Sirsa</p>
+                <p className="mt-1">
+                  Structured smart-classroom instruction paired with hands-on practical lab sessions.
+                </p>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <OverlapSection surface="light">
+        {/* Story & Core Focus */}
+        <section aria-labelledby="who-title" className="pt-14 sm:pt-18">
+          <Container>
+            <ScrollReveal className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+              <div>
+                <SectionHeading id="who-title" eyebrow="Our Focus" title="What the centre does" />
+
+                <p className="mt-4 max-w-md text-base leading-relaxed text-[#526063]">
+                  We focus on practical computer fluency so learners build lasting confidence in an increasingly digital workplace.
+                </p>
+
+                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="flex items-start gap-3 rounded-2xl border border-[#252E30]/14 bg-[#FAF7F3] p-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4E9DF] text-[#236B79]">
+                      <Monitor className="h-5 w-5" aria-hidden="true" />
                     </div>
-                  ))
-                : ['Classroom photograph', 'Reception photograph'].map((label) => (
-                    <ImagePlaceholder key={label} label={label} className="aspect-[4/3]" />
-                  ))}
-            </div>
-          </FadeIn>
-        </Container>
-      </section>
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#252E30]">Computer Education</h3>
+                      <p className="mt-1 text-xs leading-5 text-[#526063]">
+                        Foundational IT and digital literacy.
+                      </p>
+                    </div>
+                  </div>
 
-      {/* Visit or call the centre section - full visible padding */}
-      <section aria-labelledby="visit-title" className="py-14 sm:py-16 sm:pb-20">
-        <Container>
-          <FadeIn>
-            <div className="rounded-[1.75rem] border border-brand-100/90 bg-white/80 p-6 shadow-xs backdrop-blur-md sm:p-10">
-              <SectionHeading
-                id="visit-title"
-                title="Visit or call the centre"
-                intro="Ask about batches, fees and eligibility for the course you have in mind."
-              />
-              <Button to="/contact" className="mt-6">
-                Contact us
-              </Button>
+                  <div className="flex items-start gap-3 rounded-2xl border border-[#252E30]/14 bg-[#FAF7F3] p-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4E9DF] text-[#236B79]">
+                      <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#252E30]">Skill Development</h3>
+                      <p className="mt-1 text-xs leading-5 text-[#526063]">
+                        Practical, career-oriented learning.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="min-w-0 space-y-4">
+                <p className="text-base leading-relaxed text-[#252E30]/90">
+                  Our training covers computer fundamentals, IT skills, digital literacy, and career-oriented programmes designed to strengthen technical capability and support employability.
+                </p>
+
+                <p className="text-base leading-relaxed text-[#252E30]/90">
+                  Programmes follow structured curricula, with HS-CIT courses and 120-hour HCOC courses carrying HKCL and HSBTE certificates as listed in each course description.
+                </p>
+
+                <div className="editorial-cream-panel rounded-3xl p-5 sm:p-6">
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAF7F3] text-[#236B79] ring-1 ring-[#252E30]/12">
+                      <Award className="h-5 w-5" aria-hidden="true" />
+                    </div>
+
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-[#252E30]">
+                        Courses &amp; certification
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed text-[#526063]">
+                        Explore our programmes to compare syllabus topics, durations, fees, and applicable certification details.
+                      </p>
+                      <Button to="/courses" variant="primary" size="sm" className="mt-4">
+                        <span>Explore courses</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+          </Container>
+        </section>
+
+        {/* What you can study (Warm Cream Panel) */}
+        <section aria-labelledby="offer-title" className="pt-14 sm:pt-18">
+          <Container>
+            <div className="editorial-cream-panel rounded-[2.25rem] p-6 sm:p-10 lg:p-12">
+              <ScrollReveal>
+                <SectionHeading id="offer-title" eyebrow="Offerings" title="What you can study" />
+              </ScrollReveal>
+              <StaggerReveal staggerDelay={0.12} className="mt-8 grid gap-6 md:grid-cols-3" as="dl">
+                {offerings.map((offering) => (
+                  <StaggerItem
+                    key={offering.title}
+                    className="group rounded-3xl border border-[#252E30]/14 bg-[#FAF7F3] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#252E30]/35 hover:shadow-md"
+                  >
+                    <span className="inline-flex h-7 w-10 items-center justify-center rounded-full bg-[#31869B] text-xs font-bold text-white">
+                      {offering.num}
+                    </span>
+                    <dt className="mt-4 font-display text-lg font-semibold text-[#252E30]">
+                      {offering.title}
+                    </dt>
+                    <dd className="mt-2 text-sm leading-relaxed text-[#526063]">{offering.text}</dd>
+                  </StaggerItem>
+                ))}
+              </StaggerReveal>
+              <ScrollReveal delay={0.15}>
+                <Button to="/courses" variant="primary" className="mt-8">
+                  <span>View all courses</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </ScrollReveal>
             </div>
-          </FadeIn>
-        </Container>
-      </section>
+          </Container>
+        </section>
+
+        {/* Learning environment and facilities (Sticky Visual Photos + Scrolling Text) */}
+        <section aria-labelledby="approach-title" className="pt-14 sm:pt-18">
+          <Container>
+            <StickyVisualSection
+              visualPosition="right"
+              gridClassName="lg:grid-cols-[1fr_1.1fr]"
+              visual={
+                <StaggerReveal staggerDelay={0.14} className="grid gap-5 sm:grid-cols-2">
+                  {photos.length > 0
+                    ? photos.map((image) => (
+                        <StaggerItem
+                          key={image.src}
+                          className="group overflow-hidden rounded-3xl border border-[#252E30]/15 bg-[#FAF7F3] transition-all duration-300 hover:-translate-y-1 hover:border-[#252E30]/35 hover:shadow-md"
+                        >
+                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#F4E9DF]">
+                            <img
+                              src={image.src}
+                              alt={image.alt}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          </div>
+                          <div className="p-4 text-left">
+                            <h3 className="text-sm font-semibold text-[#252E30]">{image.title}</h3>
+                            {image.caption && (
+                              <p className="mt-1 text-xs text-[#526063]">{image.caption}</p>
+                            )}
+                          </div>
+                        </StaggerItem>
+                      ))
+                    : ['Classroom photograph', 'Reception photograph'].map((label) => (
+                        <ImagePlaceholder key={label} label={label} className="aspect-[4/3]" />
+                      ))}
+                </StaggerReveal>
+              }
+            >
+              <ScrollReveal>
+                <SectionHeading
+                  id="approach-title"
+                  eyebrow="Learning Environment"
+                  title="Smart classes and practical lab support"
+                  intro="A focused, supportive space designed for hands-on computer training."
+                />
+              </ScrollReveal>
+              <StaggerReveal staggerDelay={0.11} className="mt-6 space-y-3.5 text-[#252E30]" as="ul">
+                {approach.map((point) => (
+                  <StaggerItem key={point} as="li" className="flex gap-3">
+                    <span aria-hidden="true" className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[#31869B]" />
+                    <span className="text-base leading-relaxed text-[#526063]">{point}</span>
+                  </StaggerItem>
+                ))}
+              </StaggerReveal>
+            </StickyVisualSection>
+          </Container>
+        </section>
+
+        {/* Closing Enquiry CTA */}
+        <section aria-labelledby="visit-title" className="pt-14 pb-10 sm:pt-18 sm:pb-14">
+          <Container>
+            <ScrollReveal className="band-teal-peach rounded-[2.25rem] p-4 sm:p-6 lg:p-8">
+              <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-[#252E30]/15 bg-[#FAF7F3] p-6 sm:flex-row sm:items-center sm:p-8">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#31869B]">
+                    Admissions &amp; Counselling
+                  </p>
+                  <h2 id="visit-title" className="mt-1 text-xl font-semibold text-[#252E30] sm:text-2xl">
+                    Visit or call the centre
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-[#526063]">
+                    Ask about upcoming batches, fees, and eligibility for the course you have in mind.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3 shrink-0">
+                  <Button to="/contact" variant="primary" size="lg">
+                    <span>Contact us</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+            </ScrollReveal>
+          </Container>
+        </section>
+      </OverlapSection>
     </>
   );
 }

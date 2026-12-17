@@ -4,7 +4,12 @@ import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
 import Button from '../components/Button.jsx';
 import CourseCard from '../components/CourseCard.jsx';
-import { FadeIn, FadeInStagger, FadeInItem } from '../components/MotionReveal.jsx';
+import {
+  ScrollReveal,
+  StaggerReveal,
+  StaggerItem,
+  OverlapSection,
+} from '../components/MotionReveal.jsx';
 import { getCourseBySlug, getRelatedCourses } from '../data/courses.js';
 import { getEnquiryProps, getTelHref } from '../utils/contact.js';
 import {
@@ -22,19 +27,19 @@ function CourseNotFound() {
     <>
       <Seo title="Course not found" path="/courses" noindex />
       <Container className="py-20 text-center sm:py-28">
-        <FadeIn>
-          <h1 className="text-3xl font-semibold text-brand-950 sm:text-4xl">We could not find that course</h1>
-          <p className="mx-auto mt-4 max-w-md text-slate-600">
+        <ScrollReveal>
+          <h1 className="text-3xl font-semibold text-[#252E30] sm:text-4xl">We could not find that course</h1>
+          <p className="mx-auto mt-4 max-w-md text-[#526063]">
             The link may be out of date, or the course may no longer be listed. Browse the full list or contact the
             centre.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button to="/courses">View all courses</Button>
+            <Button to="/courses" variant="primary">View all courses</Button>
             <Button to="/contact" variant="secondary">
               Contact the centre
             </Button>
           </div>
-        </FadeIn>
+        </ScrollReveal>
       </Container>
     </>
   );
@@ -69,15 +74,15 @@ export default function CourseDetails() {
         description={`${course.name} at ${siteConfig.name}, ${siteConfig.locationName}. ${course.summary}`}
       />
 
-      <section className="border-b border-brand-100/80 bg-white/70 backdrop-blur-md">
-        <Container className="py-10 sm:py-14">
-          <FadeIn>
-            <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
+      <section className="on-dark hero-teal-peach">
+        <Container className="pt-12 pb-20 sm:pt-16 sm:pb-24">
+          <div>
+            <nav aria-label="Breadcrumb" className="text-sm text-[#F4E9DF]/85">
               <ol className="flex flex-wrap items-center gap-1">
                 <li>
                   <Link
                     to="/courses"
-                    className="rounded-sm font-medium text-brand-700 underline underline-offset-4 hover:text-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                    className="rounded-sm font-medium text-[#FAF7F3] underline underline-offset-4 hover:text-[#F4E9DF]"
                   >
                     Courses
                   </Link>
@@ -85,45 +90,46 @@ export default function CourseDetails() {
                 <li aria-hidden="true">
                   <ChevronRight className="h-4 w-4" />
                 </li>
-                <li aria-current="page" className="font-medium text-brand-900">
+                <li aria-current="page" className="font-medium text-[#F4E9DF]">
                   {course.name}
                 </li>
               </ol>
             </nav>
-            <p className="mt-5 text-sm font-medium text-brand-700">
+            <p className="mt-5 inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#F4E9DF]">
               {getCategoryLabel(course)}
             </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-brand-950 sm:text-4xl lg:text-5xl">
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#FAF7F3] sm:text-4xl lg:text-5xl">
               {course.name}
             </h1>
-            {course.subtitle && <p className="mt-2 text-lg text-slate-600">{course.subtitle}</p>}
-          </FadeIn>
+            {course.subtitle && <p className="mt-2 text-lg text-[#F4E9DF]/90">{course.subtitle}</p>}
+          </div>
         </Container>
       </section>
 
+      <OverlapSection surface="light">
       <Container className="grid gap-10 pt-10 pb-16 lg:grid-cols-[1.5fr_1fr] lg:gap-14 sm:pt-12 sm:pb-20">
-        <FadeIn className="min-w-0 space-y-10">
+        <ScrollReveal className="min-w-0 space-y-10">
           <section aria-labelledby="overview-title">
-            <h2 id="overview-title" className="text-2xl font-semibold text-brand-950">
+            <h2 id="overview-title" className="text-2xl font-semibold text-[#252E30]">
               Overview
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-lg">
+            <p className="mt-3 text-base leading-relaxed text-[#526063] sm:text-lg">
               {course.description}
             </p>
           </section>
 
           <section aria-labelledby="facts-title">
-            <h2 id="facts-title" className="text-2xl font-semibold text-brand-950">
+            <h2 id="facts-title" className="text-2xl font-semibold text-[#252E30]">
               Course information
             </h2>
-            <dl className="mt-4 divide-y divide-brand-100 rounded-2xl border border-brand-100/90 bg-white/80 shadow-xs backdrop-blur-md">
+            <dl className="mt-4 divide-y divide-[#252E30]/10 rounded-3xl border border-[#252E30]/15 bg-[#FAF7F3] shadow-xs">
               {facts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="grid gap-1 px-5 py-4 transition-colors hover:bg-brand-50/50 sm:grid-cols-[10rem_1fr] sm:gap-4"
+                  className="grid gap-1 px-5 py-4 transition-colors hover:bg-[#F4E9DF]/40 sm:grid-cols-[10rem_1fr] sm:gap-4"
                 >
-                  <dt className="text-sm font-medium text-slate-500">{fact.label}</dt>
-                  <dd className="font-medium text-brand-950">{fact.value}</dd>
+                  <dt className="text-sm font-medium text-[#526063]">{fact.label}</dt>
+                  <dd className="font-semibold text-[#252E30]">{fact.value}</dd>
                 </div>
               ))}
             </dl>
@@ -131,14 +137,16 @@ export default function CourseDetails() {
 
           {course.highlights.length > 0 && (
             <section aria-labelledby="includes-title">
-              <h2 id="includes-title" className="text-2xl font-semibold text-brand-950">
+              <h2 id="includes-title" className="text-2xl font-semibold text-[#252E30]">
                 What it includes
               </h2>
               <ul className="mt-4 space-y-3">
                 {course.highlights.map((point) => (
-                  <li key={point} className="flex gap-3 text-slate-700">
-                    <Check className="mt-1 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
-                    <span>{point}</span>
+                  <li key={point} className="flex gap-3 text-[#252E30]/90">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F4E9DF] text-[#236B79]">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="leading-relaxed">{point}</span>
                   </li>
                 ))}
               </ul>
@@ -148,25 +156,25 @@ export default function CourseDetails() {
           {course.notes && (
             <aside
               aria-label="Note"
-              className="rounded-2xl border border-accent-400/80 bg-accent-100/70 p-5 text-accent-900 shadow-xs backdrop-blur-md"
+              className="rounded-3xl border border-[#D1B8AB] bg-[#F4E9DF] p-5 text-sm leading-relaxed text-[#252E30]"
             >
               {course.notes}
             </aside>
           )}
-        </FadeIn>
+        </ScrollReveal>
 
         <aside aria-labelledby="enquire-title" className="lg:sticky lg:top-24 lg:self-start">
-          <FadeIn delay={0.15}>
-            <div className="rounded-2xl border border-brand-200/90 bg-white/90 p-6 shadow-md shadow-brand-900/5 backdrop-blur-lg transition-all duration-300 hover:shadow-lg">
-              <h2 id="enquire-title" className="text-xl font-semibold text-brand-950">
+          <ScrollReveal delay={0.12}>
+            <div className="editorial-cream-panel rounded-3xl p-6 sm:p-7">
+              <h2 id="enquire-title" className="text-xl font-semibold text-[#252E30]">
                 Enquire about this course
               </h2>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-[#526063]">
                 Ask about batches, start dates and eligibility. Fees are as listed by the centre, so confirm before you
                 enrol.
               </p>
-              <div className="mt-5 flex flex-col gap-3">
-                <Button {...enquiry} variant="accent" size="lg">
+              <div className="mt-6 flex flex-col gap-3">
+                <Button {...enquiry} variant="primary" size="lg">
                   <MessageCircle className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
                   {enquiry.href ? 'Enquire on WhatsApp' : 'Contact the centre'}
                 </Button>
@@ -181,28 +189,29 @@ export default function CourseDetails() {
                 </Button>
               </div>
             </div>
-          </FadeIn>
+          </ScrollReveal>
         </aside>
       </Container>
 
       {related.length > 0 && (
-        <section aria-labelledby="related-title" className="pt-16 pb-16 sm:pt-20 sm:pb-24">
+        <section aria-labelledby="related-title" className="pt-8 pb-16 sm:pt-12 sm:pb-20">
           <Container>
-            <FadeIn>
-              <h2 id="related-title" className="text-2xl font-semibold text-brand-950">
+            <ScrollReveal>
+              <h2 id="related-title" className="text-2xl font-semibold text-[#252E30]">
                 Related courses
               </h2>
-            </FadeIn>
-            <FadeInStagger className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            </ScrollReveal>
+            <StaggerReveal staggerDelay={0.1} className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
-                <FadeInItem key={item.slug}>
+                <StaggerItem key={item.slug}>
                   <CourseCard course={item} variant="compact" />
-                </FadeInItem>
+                </StaggerItem>
               ))}
-            </FadeInStagger>
+            </StaggerReveal>
           </Container>
         </section>
       )}
+      </OverlapSection>
     </>
   );
 }

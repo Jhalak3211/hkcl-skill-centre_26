@@ -10,7 +10,7 @@ import { getTelHref, getWhatsAppHref } from '../utils/contact.js';
 export default function ComingSoon() {
   const tel = getTelHref();
   const whatsapp = getWhatsAppHref(
-    'Hi! I am an enrolled student at HKCL Skill Centre and need assistance with my course / portal login.'
+    'Hi! I am an enrolled student and need assistance with my course or portal login.'
   );
 
   return (
@@ -18,29 +18,29 @@ export default function ComingSoon() {
       <Seo
         title="Student Portal Coming Soon"
         path="/coming-soon"
-        description="The student login and online learner portal for HKCL Skill Centre is coming soon."
+        description="The student login and online learner portal is coming soon."
         noindex
       />
 
       <section className="relative overflow-hidden py-16 sm:py-24">
         <Container className="max-w-3xl">
           <FadeIn className="text-center">
-            {/* Title */}
-            <h1 className="text-3xl font-bold tracking-tight text-brand-950 sm:text-5xl">
+            <p className="inline-flex items-center rounded-full bg-[#F4E9DF] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#236B79]">
+              Learner Portal
+            </p>
+            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#252E30] sm:text-5xl">
               Student Portal Coming Soon
             </h1>
 
-            {/* Description */}
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#526063] sm:text-lg">
               We are building a seamless digital portal for enrolled students to access study modules, check batch schedules, and view certificates online. This service will be launched soon.
             </p>
 
-            {/* Current Assistance Card */}
-            <div className="mt-10 rounded-2xl border border-brand-100/90 bg-white/90 p-6 sm:p-8 text-left shadow-sm backdrop-blur-md">
-              <h2 className="text-lg font-semibold text-brand-950 sm:text-xl">
+            <div className="editorial-cream-panel mt-10 rounded-3xl p-6 text-left sm:p-8">
+              <h2 className="text-lg font-semibold text-[#252E30] sm:text-xl">
                 Need immediate course assistance or admission status?
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-[#526063]">
                 Current students and new applicants can reach our centre staff directly. We will provide your batch timing, syllabus notes, and examination dates immediately.
               </p>
 
@@ -65,16 +65,15 @@ export default function ComingSoon() {
               </div>
             </div>
 
-            {/* Security note */}
-            <div className="mx-auto mt-6 flex max-w-2xl items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-left text-xs sm:text-sm text-slate-600">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+            <div className="mx-auto mt-6 flex max-w-2xl items-start gap-3 rounded-2xl border border-[#252E30]/14 bg-[#FAF7F3] p-4 text-left text-xs text-[#526063] sm:text-sm">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#31869B]" aria-hidden="true" />
               <span>
                 <strong>Security Reminder:</strong> {siteConfig.name} will never ask for your personal passwords or payment PINs. For official Haryana Knowledge Corporation Limited state portal details, visit{' '}
                 <a
                   href="https://www.hkcl.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-brand-700 underline underline-offset-2 hover:text-brand-900"
+                  className="inline-flex items-center gap-1 font-medium text-[#236B79] underline underline-offset-2 hover:text-[#252E30]"
                 >
                   hkcl.in
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -83,11 +82,10 @@ export default function ComingSoon() {
               </span>
             </div>
 
-            {/* Back Home */}
             <div className="mt-8">
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+                className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-[#236B79] hover:text-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Return to Homepage

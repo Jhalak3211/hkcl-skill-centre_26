@@ -27,7 +27,7 @@ export const STUDENT_PORTAL_URL = 'https://www.hkcl.in/';
 
 export const siteConfig = {
   name: 'HKCL Skill Centre',
-  locationName: 'Sirsa,Haryana',
+  locationName: 'Sirsa, Haryana',
   tagline: 'Computer and digital skills training in Sirsa',
   /** Short memorable tagline shown in the hero section. Edit here to change it site-wide. */
   heroTagline: 'Building Digital Skills. Shaping Brighter Futures.',

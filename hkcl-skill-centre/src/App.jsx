@@ -18,6 +18,7 @@ import TypingTest from './pages/TypingTest.jsx';
 
 export default function App() {
   const location = useLocation();
+  const isTypingPage = location.pathname === '/typing-test';
 
   return (
     // reducedMotion="user": Framer Motion animations switch off automatically
@@ -25,8 +26,8 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <AmbientBackground />
       <ScrollToTop />
-      <WhatsAppButton />
-      <FloatingSocialBar />
+      {!isTypingPage && <WhatsAppButton />}
+      {!isTypingPage && <FloatingSocialBar />}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-900 focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
@@ -37,8 +38,8 @@ export default function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         <motion.div
           key={location.pathname}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         >
           <Routes location={location}>
