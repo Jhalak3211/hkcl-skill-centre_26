@@ -32,7 +32,6 @@ export default function Contact() {
                 as="h1"
                 size="lg"
                 onDark
-                eyebrow="Admissions & Support"
                 title="Contact the centre"
                 intro="Call, send a WhatsApp message, or submit an online enquiry for details about courses, fees, and upcoming batch timings."
               />
@@ -139,10 +138,7 @@ export default function Contact() {
           <ScrollReveal className="band-teal-peach mt-14 rounded-[2.25rem] p-4 sm:p-6 lg:p-8">
             <div className="flex flex-col justify-between gap-4 rounded-[1.75rem] border border-[#252E30]/15 bg-[#FAF7F3] p-6 sm:flex-row sm:items-center sm:p-8">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#31869B]">
-                  Course Directory
-                </p>
-                <h2 className="mt-1 text-xl font-semibold text-[#252E30]">
+                <h2 className="text-xl font-semibold text-[#252E30]">
                   Not sure which programme fits best?
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-[#526063]">

@@ -3,7 +3,11 @@ import TypingResultCharts from './TypingResultCharts.jsx';
 import { formatTime } from '../../utils/typingUtils.js';
 
 export default function TypingResult({
+  studentName = '',
+  passageTitle = '',
   stats,
+  deleteCount = 0,
+  backspaceCount = 0,
   history = [],
   targetComparison,
   errorAnalysis,
@@ -16,27 +20,15 @@ export default function TypingResult({
     mode === 'test' ? stats.elapsedSeconds || stats.durationSeconds : stats.durationSeconds;
 
   const metrics = [
-    {
-      label: 'Gross Speed',
-      value: `${stats.grossWpm ?? stats.rawWpm ?? stats.wpm} WPM`,
-    },
-    {
-      label: 'Net Speed',
-      value: `${stats.wpm} WPM`,
-      highlight: true,
-    },
-    {
-      label: 'Accuracy',
-      value: `${stats.accuracy}%`,
-    },
-    {
-      label: 'Total Mistakes',
-      value: String(stats.incorrectChars),
-    },
-    {
-      label: 'Time Taken',
-      value: formatTime(timeTakenSeconds),
-    },
+    { label: 'Gross Speed', value: `${stats.grossWpm ?? stats.rawWpm ?? stats.wpm} WPM` },
+    { label: 'Net Speed', value: `${stats.wpm} WPM`, highlight: true },
+    { label: 'Accuracy', value: `${stats.accuracy}%` },
+    { label: 'Total Typed', value: String(stats.totalTyped) },
+    { label: 'Correct Chars', value: String(stats.correctChars) },
+    { label: 'Incorrect Chars', value: String(stats.incorrectChars) },
+    { label: 'Backspace Count', value: String(backspaceCount) },
+    { label: 'Delete Count', value: String(deleteCount) },
+    { label: 'Test Duration', value: formatTime(timeTakenSeconds) },
   ];
 
   return (
@@ -46,15 +38,16 @@ export default function TypingResult({
     >
       <div className="border-b border-[#252E30]/12 pb-5">
         <h2 className="font-display text-2xl font-semibold text-[#252E30] sm:text-3xl">
-          {mode === 'practice' ? 'Practice Summary' : 'Test Result'}
+          {mode === 'practice' ? 'Practice Summary' : 'Typing Test Result'}
         </h2>
         <p className="mt-1 text-sm text-[#526063]">
-          Review your speed, accuracy, and typing mistakes below.
+          {studentName ? `${studentName} · ` : ''}
+          {passageTitle || 'Completed Session'}
         </p>
       </div>
 
-      {/* 5 Core Metrics */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Detailed Examination Metrics */}
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {metrics.map((m) => (
           <div
             key={m.label}
@@ -75,6 +68,11 @@ export default function TypingResult({
           </div>
         ))}
       </div>
+
+      {/* Transparent Calculation Note */}
+      <p className="mt-5 rounded-2xl border border-[#252E30]/10 bg-[#FAF7F3] px-4 py-3 text-xs leading-relaxed text-[#526063]">
+        <strong>Scoring formula:</strong> Gross Speed = (Total typed characters ÷ 5) ÷ minutes; Net Speed = (Correct characters ÷ 5) ÷ minutes; Accuracy = (Correct characters ÷ Total typed characters) × 100.
+      </p>
 
       {history.length > 1 && (
         <TypingResultCharts

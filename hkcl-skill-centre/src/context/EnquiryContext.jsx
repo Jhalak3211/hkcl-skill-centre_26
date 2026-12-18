@@ -15,6 +15,16 @@ export function EnquiryProvider({ children }) {
   });
 
   const promoTriggeredRef = useRef(false);
+  const isOpenRef = useRef(false);
+  const pathnameRef = useRef(location.pathname);
+
+  useEffect(() => {
+    isOpenRef.current = modalState.isOpen;
+  }, [modalState.isOpen]);
+
+  useEffect(() => {
+    pathnameRef.current = location.pathname;
+  }, [location.pathname]);
 
   // Capture UTM & landing-page attribution on initial load & route changes
   useEffect(() => {
@@ -51,14 +61,9 @@ export function EnquiryProvider({ children }) {
     });
   }, []);
 
-  // Automatic promotional popup: 25s timer OR 50% page scroll, max once per session
+  // Automatic promotional popup: 25s session timer OR 50% page scroll, max once per session
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-
-    // Never interrupt on Typing Test or Contact page
-    if (location.pathname === '/typing-test' || location.pathname === '/contact') {
-      return undefined;
-    }
 
     try {
       if (sessionStorage.getItem(PROMO_SEEN_KEY) === '1' || promoTriggeredRef.current) {
@@ -69,9 +74,13 @@ export function EnquiryProvider({ children }) {
     }
 
     const triggerPromo = () => {
-      if (promoTriggeredRef.current || modalState.isOpen) return;
+      if (promoTriggeredRef.current || isOpenRef.current) return;
 
-      // Do not interrupt if user is actively typing in an input/textarea/select or viewing a dialog
+      const currentPath = pathnameRef.current;
+      if (currentPath === '/typing-test' || currentPath === '/contact') {
+        return;
+      }
+
       const activeTag = document.activeElement?.tagName?.toLowerCase();
       if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
         return;
@@ -109,7 +118,7 @@ export function EnquiryProvider({ children }) {
       window.clearTimeout(timerId);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [location.pathname, modalState.isOpen]);
+  }, []);
 
   return (
     <EnquiryContext.Provider

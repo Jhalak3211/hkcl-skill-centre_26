@@ -1,10 +1,18 @@
 import { useEffect, useRef } from 'react';
 
-export default function TypingPassage({ passage, typedText, status, onFocusInput }) {
+export default function TypingPassage({
+  passage,
+  typedText,
+  status,
+  highlightEnabled = true,
+  isHidden = false,
+  onFocusInput,
+}) {
   const containerRef = useRef(null);
   const activeCharRef = useRef(null);
 
   useEffect(() => {
+    if (isHidden) return;
     const container = containerRef.current;
     const activeChar = activeCharRef.current;
     if (!container || !activeChar) return;
@@ -15,7 +23,19 @@ export default function TypingPassage({ passage, typedText, status, onFocusInput
     if (charRect.bottom > containerRect.bottom - 16 || charRect.top < containerRect.top + 16) {
       activeChar.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-  }, [typedText.length]);
+  }, [typedText.length, isHidden]);
+
+  if (isHidden) {
+    return (
+      <div
+        role="region"
+        aria-label="Passage hidden"
+        className="flex min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-[#252E30]/20 bg-[#F4E9DF]/40 p-6 text-sm text-[#526063]"
+      >
+        Passage is hidden. Click &ldquo;Show Passage&rdquo; above to view it again.
+      </div>
+    );
+  }
 
   return (
     <div
@@ -30,14 +50,18 @@ export default function TypingPassage({ passage, typedText, status, onFocusInput
         const isCurrent = index === typedText.length && status !== 'finished';
 
         let charClass = 'text-[#526063]/85';
-        if (isTyped) {
-          charClass =
-            typedText[index] === char
-              ? 'text-[#1D4E59] bg-[#E6F0F2] rounded-[2px]'
-              : 'text-rose-700 bg-rose-100 underline decoration-rose-500 decoration-2 underline-offset-4 rounded-[2px]';
+        if (highlightEnabled) {
+          if (isTyped) {
+            charClass =
+              typedText[index] === char
+                ? 'text-[#1D4E59] bg-[#E6F0F2] rounded-[2px]'
+                : 'text-rose-700 bg-rose-100 underline decoration-rose-500 decoration-2 underline-offset-4 rounded-[2px]';
+          } else if (isCurrent) {
+            charClass =
+              'bg-[#F4E9DF] text-[#252E30] border-b-2 border-[#236B79] rounded-[2px] font-semibold';
+          }
         } else if (isCurrent) {
-          charClass =
-            'bg-[#F4E9DF] text-[#252E30] border-b-2 border-[#236B79] rounded-[2px] font-semibold';
+          charClass = 'border-b-2 border-[#236B79] text-[#252E30]';
         }
 
         return (

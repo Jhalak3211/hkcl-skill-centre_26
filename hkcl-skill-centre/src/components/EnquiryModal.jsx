@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Sparkles, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import EnquiryForm from './EnquiryForm.jsx';
 
@@ -34,7 +34,7 @@ export default function EnquiryModal() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="enquiry-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6"
         >
           {/* Backdrop */}
           <motion.div
@@ -57,23 +57,17 @@ export default function EnquiryModal() {
             className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-[#252E30]/20 bg-[#FAF7F3] shadow-2xl"
           >
             {/* Teal-Peach Header Strip */}
-            <div className="on-dark hero-teal-peach flex items-start justify-between gap-4 px-6 py-5 sm:px-7">
-              <div>
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#F4E9DF]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#D1B8AB]" aria-hidden="true" />
-                  <span>{mode === 'promo' ? 'Course Guidance' : 'Admission Enquiry'}</span>
-                </p>
-                <h2
-                  id="enquiry-modal-title"
-                  className="mt-1 font-display text-xl font-semibold text-[#FAF7F3] sm:text-2xl"
-                >
-                  {mode === 'promo'
-                    ? 'Looking for the Right Course?'
-                    : course
-                      ? `Enquire: ${course}`
-                      : 'Enquire Now'}
-                </h2>
-              </div>
+            <div className="on-dark hero-teal-peach flex items-center justify-between gap-4 px-6 py-5 sm:px-7">
+              <h2
+                id="enquiry-modal-title"
+                className="font-display text-xl font-semibold text-[#FAF7F3] sm:text-2xl"
+              >
+                {mode === 'promo'
+                  ? 'Looking for the Right Course?'
+                  : course
+                    ? `Enquire: ${course}`
+                    : 'Enquire Now'}
+              </h2>
 
               <button
                 type="button"

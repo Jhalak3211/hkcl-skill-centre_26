@@ -63,7 +63,6 @@ export default function About() {
                 as="h1"
                 size="lg"
                 onDark
-                eyebrow="About the Centre"
                 title="Practical digital skills for work and study"
                 intro="Computer education and career-oriented skill training for students, job seekers, and working professionals in Sirsa."
               />
@@ -88,7 +87,7 @@ export default function About() {
           <Container>
             <ScrollReveal className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
               <div>
-                <SectionHeading id="who-title" eyebrow="Our Focus" title="What the centre does" />
+                <SectionHeading id="who-title" title="What the centre does" />
 
                 <p className="mt-4 max-w-md text-base leading-relaxed text-[#526063]">
                   We focus on practical computer fluency so learners build lasting confidence in an increasingly digital workplace.
@@ -160,7 +159,7 @@ export default function About() {
           <Container>
             <div className="editorial-cream-panel rounded-[2.25rem] p-6 sm:p-10 lg:p-12">
               <ScrollReveal>
-                <SectionHeading id="offer-title" eyebrow="Offerings" title="What you can study" />
+                <SectionHeading id="offer-title" title="What you can study" />
               </ScrollReveal>
               <StaggerReveal staggerDelay={0.12} className="mt-8 grid gap-6 md:grid-cols-3" as="dl">
                 {offerings.map((offering) => (
@@ -230,7 +229,6 @@ export default function About() {
               <ScrollReveal>
                 <SectionHeading
                   id="approach-title"
-                  eyebrow="Learning Environment"
                   title="Smart classes and practical lab support"
                   intro="A focused, supportive space designed for hands-on computer training."
                 />
@@ -253,10 +251,7 @@ export default function About() {
             <ScrollReveal className="band-teal-peach rounded-[2.25rem] p-4 sm:p-6 lg:p-8">
               <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-[#252E30]/15 bg-[#FAF7F3] p-6 sm:flex-row sm:items-center sm:p-8">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#31869B]">
-                    Admissions &amp; Counselling
-                  </p>
-                  <h2 id="visit-title" className="mt-1 text-xl font-semibold text-[#252E30] sm:text-2xl">
+                  <h2 id="visit-title" className="text-xl font-semibold text-[#252E30] sm:text-2xl">
                     Visit or call the centre
                   </h2>
                   <p className="mt-1 text-sm leading-relaxed text-[#526063]">

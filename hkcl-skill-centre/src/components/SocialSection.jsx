@@ -61,7 +61,6 @@ export default function SocialSection() {
           <ScrollReveal>
             <SectionHeading
               id="social-heading"
-              eyebrow="Community"
               title="Stay connected"
               intro="Follow our official channels for batch schedules, student work, and practical learning updates."
             />

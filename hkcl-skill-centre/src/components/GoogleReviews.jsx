@@ -20,7 +20,6 @@ export default function GoogleReviews() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <SectionHeading
                 id="reviews-heading"
-                eyebrow="Verified Feedback"
                 title="Student Reviews on Google"
                 intro="Read authentic feedback from students who have completed HS-CIT, HCOC and typing courses at our centre."
               />

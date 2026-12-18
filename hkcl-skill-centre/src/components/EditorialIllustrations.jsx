@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from 'framer-motion';
+
 /**
  * Coherent flat + thin-line-art editorial illustrations
  * Palette: #236B79 (deep teal), #31869B (teal), #58929E (blue-green),
@@ -5,6 +7,8 @@
  */
 
 export function HeroLearnerIllustration({ className = '' }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <svg
       viewBox="0 0 480 400"
@@ -13,29 +17,74 @@ export function HeroLearnerIllustration({ className = '' }) {
       className={className}
       aria-hidden="true"
     >
-      {/* Soft peach/cream backdrop blob */}
-      <circle cx="275" cy="205" r="145" fill="#F4E9DF" fillOpacity="0.22" />
-      <circle cx="275" cy="205" r="112" fill="#D1B8AB" fillOpacity="0.28" />
+      {/* Background circles: slow, subtle scaling and opacity change */}
+      <motion.circle
+        cx="275"
+        cy="205"
+        r="145"
+        fill="#F4E9DF"
+        style={{ transformOrigin: '275px 205px' }}
+        animate={
+          shouldReduceMotion
+            ? { fillOpacity: 0.22 }
+            : { scale: [1, 1.04, 1], fillOpacity: [0.18, 0.28, 0.18] }
+        }
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.circle
+        cx="275"
+        cy="205"
+        r="112"
+        fill="#D1B8AB"
+        style={{ transformOrigin: '275px 205px' }}
+        animate={
+          shouldReduceMotion
+            ? { fillOpacity: 0.28 }
+            : { scale: [1.02, 0.98, 1.02], fillOpacity: [0.24, 0.36, 0.24] }
+        }
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      />
 
-      {/* Decorative dotted grid */}
-      <g fill="#F4E9DF" fillOpacity="0.55">
+      {/* Decorative dotted grid: gentle independent float */}
+      <motion.g
+        fill="#F4E9DF"
+        fillOpacity="0.55"
+        animate={shouldReduceMotion ? {} : { y: [0, -4, 0] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+      >
         <circle cx="72" cy="84" r="3" />
         <circle cx="92" cy="84" r="3" />
         <circle cx="112" cy="84" r="3" />
         <circle cx="72" cy="104" r="3" />
         <circle cx="92" cy="104" r="3" />
         <circle cx="112" cy="104" r="3" />
-      </g>
+      </motion.g>
 
-      {/* Floating paper plane & dashed trail */}
-      <path
+      {/* Dotted trail: subtle animated flow */}
+      <motion.path
         d="M110 158C145 128 188 135 215 104"
         stroke="#F4E9DF"
         strokeWidth="1.6"
         strokeDasharray="4 5"
         strokeLinecap="round"
+        animate={
+          shouldReduceMotion
+            ? {}
+            : { strokeDashoffset: [0, -18], opacity: [0.65, 1, 0.65] }
+        }
+        transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' }}
       />
-      <g className="animate-editorial-float-slow">
+
+      {/* Paper plane: gentle curved floating movement */}
+      <motion.g
+        style={{ transformOrigin: '240px 92px' }}
+        animate={
+          shouldReduceMotion
+            ? {}
+            : { x: [0, 5, 0], y: [0, -6, 0], rotate: [0, 2, 0] }
+        }
+        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+      >
         <path
           d="M222 86L258 76L236 108L230 95L222 86Z"
           fill="#F4E9DF"
@@ -49,10 +98,14 @@ export function HeroLearnerIllustration({ className = '' }) {
           strokeWidth="1.5"
           strokeLinecap="round"
         />
-      </g>
+      </motion.g>
 
-      {/* Floating Globe / Digital node */}
-      <g className="animate-editorial-float">
+      {/* Globe: slow rotation + gentle float */}
+      <motion.g
+        style={{ transformOrigin: '154px 148px' }}
+        animate={shouldReduceMotion ? {} : { rotate: 360 }}
+        transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+      >
         <circle
           cx="154"
           cy="148"
@@ -70,18 +123,21 @@ export function HeroLearnerIllustration({ className = '' }) {
           strokeWidth="1.5"
         />
         <path d="M134 148H174" stroke="#31869B" strokeWidth="1.5" />
-      </g>
+      </motion.g>
 
       {/* Floor shadow */}
       <ellipse cx="268" cy="348" rx="152" ry="11" fill="#252E30" fillOpacity="0.16" />
 
-      {/* Potted plant on left */}
-      <path
+      {/* Potted plant on left: gentle leaf sway */}
+      <motion.path
         d="M108 296C108 272 95 256 85 248C98 248 112 258 115 278C118 258 132 246 144 246C134 258 124 274 124 296H108Z"
         fill="#58929E"
         stroke="#252E30"
         strokeWidth="1.8"
         strokeLinejoin="round"
+        style={{ transformOrigin: '115px 296px' }}
+        animate={shouldReduceMotion ? {} : { rotate: [-1.5, 1.5, -1.5] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
       />
       <path
         d="M101 296H131L126 336H106L101 296Z"
@@ -114,27 +170,35 @@ export function HeroLearnerIllustration({ className = '' }) {
       <path d="M212 306L205 344" stroke="#252E30" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M346 306L353 344" stroke="#252E30" strokeWidth="2.4" strokeLinecap="round" />
 
-      {/* Learner figure */}
-      {/* Torso */}
-      <path
-        d="M250 180C250 164 263 152 279 152C295 152 308 164 308 180L314 238H244L250 180Z"
-        fill="#31869B"
-        stroke="#252E30"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      {/* Head & Hair */}
-      <circle cx="279" cy="126" r="19" fill="#FAF7F3" stroke="#252E30" strokeWidth="2" />
-      <path
-        d="M261 122C261 109 270 102 281 102C292 102 300 110 299 122C293 116 285 114 277 115C270 116 265 119 261 122Z"
-        fill="#252E30"
-      />
+      {/* Learner figure: gentle breathing */}
+      <motion.g
+        style={{ transformOrigin: '279px 238px' }}
+        animate={shouldReduceMotion ? {} : { y: [0, -2.5, 0], scaleY: [1, 1.014, 1] }}
+        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        {/* Torso */}
+        <path
+          d="M250 180C250 164 263 152 279 152C295 152 308 164 308 180L314 238H244L250 180Z"
+          fill="#31869B"
+          stroke="#252E30"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Head & Hair */}
+        <circle cx="279" cy="126" r="19" fill="#FAF7F3" stroke="#252E30" strokeWidth="2" />
+        <path
+          d="M261 122C261 109 270 102 281 102C292 102 300 110 299 122C293 116 285 114 277 115C270 116 265 119 261 122Z"
+          fill="#252E30"
+        />
+      </motion.g>
+
       {/* Legs */}
       <path
         d="M244 238H314L332 286L298 294L280 264L256 322L232 318L244 238Z"
         fill="#252E30"
       />
-      {/* Laptop */}
+
+      {/* Laptop: subtle screen glow & indicator pulse */}
       <rect
         x="222"
         y="214"
@@ -145,7 +209,15 @@ export function HeroLearnerIllustration({ className = '' }) {
         stroke="#252E30"
         strokeWidth="2"
       />
-      <circle cx="256" cy="235" r="4" fill="#D1B8AB" />
+      <motion.circle
+        cx="256"
+        cy="235"
+        r="5"
+        fill="#D1B8AB"
+        animate={shouldReduceMotion ? {} : { opacity: [0.45, 1, 0.45], scale: [0.92, 1.15, 0.92] }}
+        style={{ transformOrigin: '256px 235px' }}
+        transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+      />
       <path d="M214 256H298" stroke="#252E30" strokeWidth="2.4" strokeLinecap="round" />
 
       {/* Side table with mug */}

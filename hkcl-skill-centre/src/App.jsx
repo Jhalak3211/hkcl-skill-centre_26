@@ -8,6 +8,7 @@ import WhatsAppButton from './components/WhatsAppButton.jsx';
 import FloatingSocialBar from './components/FloatingSocialBar.jsx';
 import FloatingEnquireButton from './components/FloatingEnquireButton.jsx';
 import EnquiryModal from './components/EnquiryModal.jsx';
+import AnnouncementStrip from './components/AnnouncementStrip.jsx';
 import { EnquiryProvider } from './context/EnquiryContext.jsx';
 import Home from './pages/Home.jsx';
 import About from './pages/About.jsx';
@@ -42,6 +43,7 @@ export default function App() {
         Skip to main content
       </a>
       <Navbar />
+      {!isTypingPage && <AnnouncementStrip />}
       <main id="main" tabIndex={-1} className="outline-none">
         <motion.div
           key={location.pathname}

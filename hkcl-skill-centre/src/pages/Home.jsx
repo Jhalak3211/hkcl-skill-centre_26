@@ -27,10 +27,10 @@ import {
 } from '../components/MotionReveal.jsx';
 import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import {
+  CourseTrackIllustration,
   HeroLearnerIllustration,
   SyllabusStudyIllustration,
 } from '../components/EditorialIllustrations.jsx';
-import HomeTrackFlipCard from '../components/HomeTrackFlipCard.jsx';
 import { hcocSectors } from '../data/courses.js';
 import { previewFaqs } from '../data/faqs.js';
 import { siteConfig } from '../data/siteConfig.js';
@@ -83,43 +83,25 @@ const syllabusSteps = [
 
 const featuredTracks = [
   {
-    tag: 'FOUNDATION & AI',
     title: 'HS-CIT Programmes',
     text: 'Complete computer and digital skills training in 3-month, 6-month, and 1-year tracks.',
     to: '/courses?category=hs-cit',
     cta: 'Explore HS-CIT',
     variant: 'hs-cit',
-    points: [
-      'MS Office 365 with 100+ AI tools',
-      'Online & offline smart classroom batches',
-      'HKCL & HSBTE certificates included',
-    ],
   },
   {
-    tag: 'CAREER SERIES',
     title: 'HCOC Career Courses',
     text: 'Focused 60 and 120-hour courses across 10 industry sectors from accounting to programming.',
     to: '/courses?category=hcoc',
     cta: 'Browse HCOC',
     variant: 'hcoc',
-    points: [
-      '60 or 120-hour job-oriented modules',
-      'Listed fee of ₹4,500 per course',
-      '120-hour courses carry HKCL & HSBTE certificate',
-    ],
   },
   {
-    tag: 'PRACTICE LAB',
     title: 'Typing Speed Training',
     text: 'Bilingual typing practice and live speed test tracking for office and exam readiness.',
     to: '/typing-test',
     cta: 'Try Typing Test',
     variant: 'typing',
-    points: [
-      'English & Hindi (Mangal / Kruti Dev 010)',
-      'Basic, Standard & Advanced passages',
-      'Untimed Practice & timed Test modes',
-    ],
   },
 ];
 
@@ -207,21 +189,10 @@ export default function Home() {
         <Container className="relative z-10">
           <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div>
-              {/* Location Eyebrow */}
-              <motion.p
-                initial={animateFull ? { opacity: 0, y: 14 } : false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4, ease: editorialEase }}
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#F4E9DF] backdrop-blur-xs"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D1B8AB]" aria-hidden="true" />
-                <span>{siteConfig.locationName}</span>
-              </motion.p>
-
               {/* Line-by-line masked upward reveal for main heading (500-1700ms) */}
               <h1
                 id="hero-title"
-                className="mt-5 text-4xl font-semibold tracking-tight text-[#FAF7F3] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
+                className="text-4xl font-semibold tracking-tight text-[#FAF7F3] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
               >
                 {headingLines.map((line, idx) => (
                   <span key={line} className="block overflow-hidden pb-1">
@@ -369,7 +340,6 @@ export default function Home() {
               <ScrollReveal>
                 <SectionHeading
                   id="intro-title"
-                  eyebrow="Learning Approach"
                   title="Practical training for work and study"
                   intro="Courses are structured to build digital fluency, support employability, and prepare learners for modern workplaces."
                 />
@@ -411,7 +381,6 @@ export default function Home() {
                 <SectionHeading
                   id="programmes-title"
                   onDark
-                  eyebrow="Curriculum"
                   title="Structured courses for digital careers"
                 />
                 <p className="text-sm leading-relaxed text-[#F4E9DF]/90 sm:text-base">
@@ -423,7 +392,29 @@ export default function Home() {
             <StaggerReveal staggerDelay={0.12} className="mt-10 grid gap-6 md:grid-cols-3">
               {featuredTracks.map((track) => (
                 <StaggerItem key={track.title}>
-                  <HomeTrackFlipCard track={track} />
+                  <Link
+                    to={track.to}
+                    className="group flex h-full flex-col justify-between rounded-3xl border border-[#252E30]/15 bg-[#FAF7F3] p-6 text-[#252E30] transition-all duration-300 hover:-translate-y-1 hover:border-[#252E30]/35 hover:bg-white"
+                  >
+                    <div>
+                      <h3 className="font-display text-xl font-semibold text-[#252E30] group-hover:text-[#236B79]">
+                        {track.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#526063]">{track.text}</p>
+
+                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#236B79] group-hover:text-[#252E30]">
+                        <span>{track.cta}</span>
+                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                      </span>
+                    </div>
+
+                    <div className="mt-6 flex justify-center pt-2">
+                      <CourseTrackIllustration
+                        variant={track.variant}
+                        className="h-28 w-auto transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                  </Link>
                 </StaggerItem>
               ))}
             </StaggerReveal>
@@ -440,10 +431,7 @@ export default function Home() {
             visual={
               <ScrollReveal delay={0.1}>
                 <div className="on-dark band-teal-peach rounded-[2.25rem] p-6 text-[#FAF7F3] sm:p-8 lg:p-9">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F4E9DF]">
-                    HCOC Series
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl font-semibold text-[#FAF7F3]">
+                  <h2 className="font-display text-2xl font-semibold text-[#FAF7F3]">
                     Ten career-oriented sectors
                   </h2>
                   <p className="mt-2.5 text-sm leading-relaxed text-[#F4E9DF]/90">
@@ -473,7 +461,6 @@ export default function Home() {
             <ScrollReveal>
               <SectionHeading
                 id="why-title"
-                eyebrow="Why Learners Choose Us"
                 title="Built around clarity and practical skill"
               />
             </ScrollReveal>
@@ -512,7 +499,6 @@ export default function Home() {
             <div>
               <SectionHeading
                 id="faq-title"
-                eyebrow="FAQ"
                 title="Common questions"
                 intro="Short answers about courses, fees and where to find us."
               />
@@ -539,12 +525,9 @@ export default function Home() {
         <Container>
           <ScrollReveal className="editorial-cream-panel rounded-[2.25rem] p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:p-12">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#236B79]">
-                Admissions &amp; Batch Guidance
-              </p>
               <h2
                 id="home-enquiry-title"
-                className="mt-2 font-display text-2xl font-semibold text-[#252E30] sm:text-3xl"
+                className="font-display text-2xl font-semibold text-[#252E30] sm:text-3xl"
               >
                 Ready to start your course?
               </h2>

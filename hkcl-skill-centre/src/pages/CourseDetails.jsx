@@ -97,7 +97,7 @@ export default function CourseDetails() {
                 </li>
               </ol>
             </nav>
-            <p className="mt-5 inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#F4E9DF]">
+            <p className="mt-5 text-sm font-medium text-[#F4E9DF]/85">
               {getCategoryLabel(course)}
             </p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#FAF7F3] sm:text-4xl lg:text-5xl">

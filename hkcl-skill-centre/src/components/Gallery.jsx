@@ -61,7 +61,6 @@ export default function Gallery() {
         <ScrollReveal>
           <SectionHeading
             id="gallery-title"
-            eyebrow="Campus & Labs"
             title={gallerySectionMeta.title}
             intro={gallerySectionMeta.subtitle}
           />

@@ -25,7 +25,6 @@ export default function GalleryPage() {
             as="h1"
             size="lg"
             onDark
-            eyebrow="Photo Tour"
             title="Inside the Skill Centre"
             intro="Classrooms, practical computer labs, counselling desk and learning spaces on Barnala Road, Sirsa."
           />

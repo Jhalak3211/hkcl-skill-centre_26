@@ -278,12 +278,9 @@ export default function Courses() {
                   }
                 >
                   <ScrollReveal>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#236B79]">
-                      Featured Programme
-                    </p>
                     <h2
                       id="featured-hscit-title"
-                      className="mt-2 font-display text-3xl font-semibold text-[#252E30] sm:text-4xl"
+                      className="font-display text-3xl font-semibold text-[#252E30] sm:text-4xl"
                     >
                       {hscitCourse.name}
                     </h2>

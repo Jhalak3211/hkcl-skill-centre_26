@@ -25,10 +25,7 @@ export default function ComingSoon() {
       <section className="relative overflow-hidden py-16 sm:py-24">
         <Container className="max-w-3xl">
           <FadeIn className="text-center">
-            <p className="inline-flex items-center rounded-full bg-[#F4E9DF] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#236B79]">
-              Learner Portal
-            </p>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#252E30] sm:text-5xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-[#252E30] sm:text-5xl">
               Student Portal Coming Soon
             </h1>
 

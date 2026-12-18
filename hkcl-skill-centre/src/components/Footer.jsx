@@ -86,10 +86,7 @@ export default function Footer() {
       <Container className="pt-12 pb-10 sm:pt-16 sm:pb-12">
         <div className="grid items-center gap-8 rounded-[2rem] border border-white/15 bg-[#252E30]/15 p-6 backdrop-blur-xs sm:p-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F4E9DF]">
-              Admissions &amp; Batch Enquiry
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#FAF7F3] sm:text-4xl">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#FAF7F3] sm:text-4xl">
               Still have questions?
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#F4E9DF]/90 sm:text-base">

@@ -1,11 +1,20 @@
 import Button from '../Button.jsx';
+import { insertMappedText, mapKrutiDevKey } from '../../utils/krutiDevMapper.js';
+import { playKeystrokeSound } from '../../utils/typingSound.js';
 
 export default function TypingInput({
   value,
+  passage,
   onChange,
   disabled,
   status,
   mode = 'test',
+  language = 'english',
+  hindiLayout = 'mangal',
+  backspaceMode = 'full', // 'full' | 'word' | 'off'
+  soundEnabled = false,
+  onBackspacePress,
+  onDeletePress,
   inputRef,
   onSubmit,
   onRestart,
@@ -22,6 +31,76 @@ export default function TypingInput({
           : 'Test in progress.'
         : 'Session completed.';
 
+  const handleKeyDown = (e) => {
+    if (disabled) return;
+
+    // Backspace modes: Full / Word / Off
+    if (e.key === 'Backspace') {
+      if (backspaceMode === 'off') {
+        e.preventDefault();
+        return;
+      }
+
+      if (backspaceMode === 'word') {
+        const cursor = e.currentTarget.selectionStart ?? value.length;
+        const charBefore = cursor > 0 ? value[cursor - 1] : '';
+        // In Word mode, stop deletion at whitespace boundaries (cannot cross into previous word)
+        if (cursor === 0 || /\s/.test(charBefore)) {
+          e.preventDefault();
+          return;
+        }
+      }
+
+      if (onBackspacePress) onBackspacePress();
+      return;
+    }
+
+    if (e.key === 'Delete') {
+      if (backspaceMode === 'off') {
+        e.preventDefault();
+        return;
+      }
+      if (onDeletePress) onDeletePress();
+      return;
+    }
+
+    // Kruti Dev 010 in-browser Remington key mapping
+    if (
+      language === 'hindi' &&
+      hindiLayout === 'krutidev' &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey
+    ) {
+      const mapped = mapKrutiDevKey(e.key);
+      if (mapped !== null) {
+        e.preventDefault();
+        const el = e.currentTarget;
+        const start = el.selectionStart ?? value.length;
+        const end = el.selectionEnd ?? value.length;
+        const { nextValue, nextCursor } = insertMappedText(value, start, end, mapped);
+        if (soundEnabled) {
+          const expected = passage?.[start];
+          playKeystrokeSound(expected !== undefined && mapped !== expected);
+        }
+        onChange(nextValue);
+        window.requestAnimationFrame(() => {
+          if (inputRef?.current) {
+            inputRef.current.selectionStart = nextCursor;
+            inputRef.current.selectionEnd = nextCursor;
+          }
+        });
+        return;
+      }
+    }
+
+    if (soundEnabled && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const idx = e.currentTarget.selectionStart ?? value.length;
+      const expected = passage?.[idx];
+      playKeystrokeSound(expected !== undefined && e.key !== expected);
+    }
+  };
+
   return (
     <div>
       <label htmlFor="typing-test-input" className="sr-only">
@@ -34,6 +113,7 @@ export default function TypingInput({
         rows={5}
         value={value}
         disabled={disabled}
+        onKeyDown={handleKeyDown}
         onChange={(e) => onChange(e.target.value)}
         onPaste={(e) => e.preventDefault()}
         spellCheck={false}
@@ -43,7 +123,9 @@ export default function TypingInput({
         placeholder={
           disabled
             ? 'Session finished.'
-            : 'Click here and start typing the passage above...'
+            : language === 'hindi' && hindiLayout === 'krutidev'
+              ? 'Type using Remington (Kruti Dev 010) layout on your keyboard...'
+              : 'Click here and start typing the passage above...'
         }
         className="w-full resize-none rounded-2xl border border-[#252E30]/22 bg-white px-5 py-4 text-base leading-relaxed text-[#252E30] placeholder:text-[#526063]/60 transition-colors focus:border-[#31869B] focus:outline-none focus:ring-3 focus:ring-[#31869B]/20 disabled:cursor-not-allowed disabled:bg-[#FAF7F3] disabled:text-[#526063] sm:text-lg"
       />

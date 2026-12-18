@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MessageCircle } from 'lucide-react';
 import CourseIllustration from './CourseIllustration.jsx';
+import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import { getDurationText, getFeeText, getFeeUnit } from '../utils/format.js';
 
 /**
@@ -13,6 +14,7 @@ export default function CourseCard({
   course,
   headingLevel: H = 'h3',
 }) {
+  const { openEnquiry } = useEnquiryModal();
   const headingId = `course-${course.slug}`;
   const duration = getDurationText(course);
   const fee = getFeeText(course);
@@ -71,8 +73,8 @@ export default function CourseCard({
           </div>
         </dl>
 
-        {/* View Details Action */}
-        <div className="mt-auto pt-5">
+        {/* View Details & Enquire Actions */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
           <Link
             to={`/courses/${course.slug}`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#236B79] transition-colors hover:text-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
@@ -84,6 +86,16 @@ export default function CourseCard({
             />
             <span className="sr-only"> for {course.name}</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={() => openEnquiry({ course: course.name, source: 'course-card' })}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#252E30]/18 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#252E30] transition-colors hover:border-[#236B79] hover:bg-[#F4E9DF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-[#236B79]" aria-hidden="true" />
+            <span>Enquire</span>
+            <span className="sr-only"> about {course.name}</span>
+          </button>
         </div>
       </div>
     </article>
