@@ -6,6 +6,7 @@ export default function TypingPassage({
   status,
   highlightEnabled = true,
   isHidden = false,
+  fontFamily = '',
   onFocusInput,
 }) {
   const containerRef = useRef(null);
@@ -43,6 +44,7 @@ export default function TypingPassage({
       onClick={onFocusInput}
       role="region"
       aria-label="Text passage to type"
+      style={fontFamily ? { fontFamily } : undefined}
       className="max-h-60 cursor-text overflow-y-auto rounded-2xl border border-[#252E30]/18 bg-white p-5 text-lg leading-[1.9] tracking-wide select-none sm:max-h-72 sm:p-7 sm:text-xl"
     >
       {passage.split('').map((char, index) => {

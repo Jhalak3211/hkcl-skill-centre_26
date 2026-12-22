@@ -1,10 +1,10 @@
 /**
  * LocalStorage persistence for HKCL Typing Master practice history.
- * Modularized so it can be replaced or extended in future versions.
+ * Preserves existing `hkcl_typing_practice_history_v1` entries gracefully.
  */
 
-const STORAGE_KEY = 'hkcl_typing_practice_history_v1';
-const MAX_HISTORY_ENTRIES = 20;
+export const STORAGE_KEY = 'hkcl_typing_practice_history_v1';
+const MAX_HISTORY_ENTRIES = 30;
 
 export function loadPracticeHistory() {
   if (typeof window === 'undefined') return [];
@@ -21,7 +21,9 @@ export function loadPracticeHistory() {
 export function savePracticeResult(entry) {
   if (typeof window === 'undefined') return [];
   const current = loadPracticeHistory();
-  const next = [entry, ...current].slice(0, MAX_HISTORY_ENTRIES);
+  // Guard against duplicate entry IDs
+  const filtered = entry?.id ? current.filter((item) => item.id !== entry.id) : current;
+  const next = [entry, ...filtered].slice(0, MAX_HISTORY_ENTRIES);
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {

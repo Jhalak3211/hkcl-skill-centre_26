@@ -1,5 +1,6 @@
+import { useRef } from 'react';
 import Button from '../Button.jsx';
-import { insertMappedText, mapKrutiDevKey } from '../../utils/krutiDevMapper.js';
+import { CHHOTI_I_MARKER, applyKrutiDevKeystroke } from '../../utils/krutiDevMapper.js';
 import { playKeystrokeSound } from '../../utils/typingSound.js';
 
 export default function TypingInput({
@@ -19,7 +20,10 @@ export default function TypingInput({
   onSubmit,
   onRestart,
   onChangePassage,
+  fontFamily = '',
 }) {
+  const lastKrutiMappedRef = useRef({ key: null, time: 0 });
+
   const statusHelper =
     status === 'idle'
       ? mode === 'practice'
@@ -51,6 +55,27 @@ export default function TypingInput({
         }
       }
 
+      // Delete pending 2-char Kruti Dev pre-base ि marker atomically (prevents orphan ZWSP)
+      if (language === 'hindi' && hindiLayout === 'krutidev') {
+        const el = e.currentTarget;
+        const start = el.selectionStart ?? value.length;
+        const end = el.selectionEnd ?? value.length;
+        if (start === end && value.slice(0, start).endsWith(CHHOTI_I_MARKER)) {
+          e.preventDefault();
+          const nextValue = value.slice(0, start - CHHOTI_I_MARKER.length) + value.slice(end);
+          const nextCursor = start - CHHOTI_I_MARKER.length;
+          if (onBackspacePress) onBackspacePress();
+          onChange(nextValue);
+          window.requestAnimationFrame(() => {
+            if (inputRef?.current) {
+              inputRef.current.selectionStart = nextCursor;
+              inputRef.current.selectionEnd = nextCursor;
+            }
+          });
+          return;
+        }
+      }
+
       if (onBackspacePress) onBackspacePress();
       return;
     }
@@ -64,7 +89,7 @@ export default function TypingInput({
       return;
     }
 
-    // Kruti Dev 010 in-browser Remington key mapping
+    // Kruti Dev 010 in-browser Remington key mapping (with pre-base ि & reph र् reordering)
     if (
       language === 'hindi' &&
       hindiLayout === 'krutidev' &&
@@ -72,16 +97,18 @@ export default function TypingInput({
       !e.metaKey &&
       !e.altKey
     ) {
-      const mapped = mapKrutiDevKey(e.key);
-      if (mapped !== null) {
+      const el = e.currentTarget;
+      const start = el.selectionStart ?? value.length;
+      const end = el.selectionEnd ?? value.length;
+      const result = applyKrutiDevKeystroke(value, start, end, e.key);
+      if (result !== null) {
         e.preventDefault();
-        const el = e.currentTarget;
-        const start = el.selectionStart ?? value.length;
-        const end = el.selectionEnd ?? value.length;
-        const { nextValue, nextCursor } = insertMappedText(value, start, end, mapped);
+        lastKrutiMappedRef.current = { key: e.key, time: performance.now() };
+        const { nextValue, nextCursor } = result;
         if (soundEnabled) {
           const expected = passage?.[start];
-          playKeystrokeSound(expected !== undefined && mapped !== expected);
+          const inserted = nextValue[Math.max(0, nextCursor - 1)];
+          playKeystrokeSound(expected !== undefined && inserted !== expected);
         }
         onChange(nextValue);
         window.requestAnimationFrame(() => {
@@ -101,6 +128,66 @@ export default function TypingInput({
     }
   };
 
+  const handleBeforeInput = (e) => {
+    if (disabled) return;
+    if (language !== 'hindi' || hindiLayout !== 'krutidev') return;
+
+    const inputType = e.nativeEvent?.inputType;
+    const data = e.nativeEvent?.data;
+    if (inputType !== 'insertText' || !data || data.length !== 1) return;
+
+    const last = lastKrutiMappedRef.current;
+    // Suppress duplicate raw English character emitted after onKeyDown already mapped it
+    if (last.key === data && performance.now() - last.time < 120) {
+      e.preventDefault();
+      lastKrutiMappedRef.current = { key: null, time: 0 };
+      return;
+    }
+
+    // Fallback for synthetic/virtual input where onKeyDown did not handle the key
+    const el = e.currentTarget;
+    const start = el.selectionStart ?? value.length;
+    const end = el.selectionEnd ?? value.length;
+    const result = applyKrutiDevKeystroke(value, start, end, data);
+    if (result !== null) {
+      e.preventDefault();
+      const { nextValue, nextCursor } = result;
+      if (soundEnabled) {
+        const expected = passage?.[start];
+        const inserted = nextValue[Math.max(0, nextCursor - 1)];
+        playKeystrokeSound(expected !== undefined && inserted !== expected);
+      }
+      onChange(nextValue);
+      window.requestAnimationFrame(() => {
+        if (inputRef?.current) {
+          inputRef.current.selectionStart = nextCursor;
+          inputRef.current.selectionEnd = nextCursor;
+        }
+      });
+    }
+  };
+
+  const handleTextareaChange = (e) => {
+    if (language === 'hindi' && hindiLayout === 'krutidev') {
+      const inputType = e.nativeEvent?.inputType;
+      const data = e.nativeEvent?.data;
+      const last = lastKrutiMappedRef.current;
+      // Extra guard: if a browser/IME ignored preventDefault on both keydown & beforeinput,
+      // reject the trailing duplicate raw English char from entering React state.
+      if (
+        inputType === 'insertText' &&
+        data &&
+        data.length === 1 &&
+        last.key === data &&
+        performance.now() - last.time < 120
+      ) {
+        lastKrutiMappedRef.current = { key: null, time: 0 };
+        return;
+      }
+    }
+    onChange(e.target.value);
+  };
+
   return (
     <div>
       <label htmlFor="typing-test-input" className="sr-only">
@@ -113,8 +200,10 @@ export default function TypingInput({
         rows={5}
         value={value}
         disabled={disabled}
+        style={fontFamily ? { fontFamily } : undefined}
         onKeyDown={handleKeyDown}
-        onChange={(e) => onChange(e.target.value)}
+        onBeforeInput={handleBeforeInput}
+        onChange={handleTextareaChange}
         onPaste={(e) => e.preventDefault()}
         spellCheck={false}
         autoComplete="off"

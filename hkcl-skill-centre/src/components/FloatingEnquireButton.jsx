@@ -2,14 +2,15 @@ import { FileText } from 'lucide-react';
 import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 
 /**
- * Floating "Enquire Now" button positioned cleanly above/beside the bottom-left
- * on public pages (hidden on /typing-test and /contact).
+ * Mobile/tablet quick "Enquire Now" button positioned bottom-left.
+ * Hidden on desktop (lg+) where the Navbar primary Amber CTA is always visible
+ * to avoid duplicate floating conversion buttons.
  */
 export default function FloatingEnquireButton() {
   const { openEnquiry } = useEnquiryModal();
 
   return (
-    <aside aria-label="Quick Course Enquiry" className="fixed bottom-5 left-5 z-40">
+    <aside aria-label="Quick Course Enquiry" className="fixed bottom-5 left-5 z-40 lg:hidden">
       <button
         type="button"
         onClick={() => openEnquiry({ source: 'floating-button' })}

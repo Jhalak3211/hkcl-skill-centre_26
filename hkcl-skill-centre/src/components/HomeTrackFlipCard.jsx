@@ -108,10 +108,10 @@ export default function HomeTrackFlipCard({ track }) {
           }`}
         >
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#31869B]">
-                {track.tag}
-              </p>
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-display text-xl font-semibold text-[#252E30]">
+                {track.title}
+              </h3>
               <button
                 type="button"
                 onClick={(e) => {
@@ -121,16 +121,12 @@ export default function HomeTrackFlipCard({ track }) {
                 }}
                 aria-label={`Show details for ${track.title}`}
                 tabIndex={isFlipped ? -1 : 0}
-                className="inline-flex items-center gap-1 rounded-full border border-[#252E30]/14 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#526063] transition-colors hover:border-[#252E30]/35 hover:text-[#236B79] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#252E30]/14 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#526063] transition-colors hover:border-[#252E30]/35 hover:text-[#236B79] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
               >
                 <RotateCw className="h-3 w-3" aria-hidden="true" />
                 <span>Overview</span>
               </button>
             </div>
-
-            <h3 className="mt-2 font-display text-xl font-semibold text-[#252E30]">
-              {track.title}
-            </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[#526063]">
               {track.text}
             </p>
@@ -169,10 +165,7 @@ export default function HomeTrackFlipCard({ track }) {
           <div>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#236B79]">
-                  {track.tag}
-                </p>
-                <h3 className="mt-1 font-display text-lg font-semibold text-[#252E30]">
+                <h3 className="font-display text-lg font-semibold text-[#252E30]">
                   {track.title}
                 </h3>
               </div>

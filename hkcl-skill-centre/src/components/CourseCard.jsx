@@ -60,11 +60,11 @@ export default function CourseCard({
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#252E30]/10 pt-4 text-sm">
           <div>
             <dt className="text-xs text-[#526063]">Duration</dt>
-            <dd className="mt-0.5 font-semibold text-[#252E30]">{duration}</dd>
+            <dd className="mt-0.5 font-semibold tabular-nums text-[#252E30]">{duration}</dd>
           </div>
           <div>
             <dt className="text-xs text-[#526063]">Fee</dt>
-            <dd className="mt-0.5 font-semibold text-[#252E30]">
+            <dd className="mt-0.5 font-semibold tabular-nums text-[#252E30]">
               {fee}
               {feeUnit && (
                 <span className="block text-xs font-normal text-[#526063]">{feeUnit}</span>

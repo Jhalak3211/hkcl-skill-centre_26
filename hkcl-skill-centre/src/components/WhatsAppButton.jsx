@@ -1,8 +1,9 @@
 import { MessageCircle } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { getWhatsAppHref } from '../utils/contact.js';
 
 export default function WhatsAppButton() {
+  const shouldReduceMotion = useReducedMotion();
   const whatsappHref = getWhatsAppHref(
     'Hi! I would like to enquire about courses and admissions.'
   );
@@ -13,7 +14,7 @@ export default function WhatsAppButton() {
     <motion.aside
       aria-label="Direct WhatsApp Contact"
       className="fixed bottom-5 right-5 z-40"
-      initial={{ scale: 0.85, opacity: 0 }}
+      initial={shouldReduceMotion ? false : { scale: 0.85, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: 0.7, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -25,7 +26,9 @@ export default function WhatsAppButton() {
         className="group flex items-center gap-2.5 rounded-full border border-white/25 bg-[#236B79] px-4 py-3 text-sm font-semibold text-[#FAF7F3] shadow-lg shadow-[#252E30]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#252E30] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B] focus-visible:ring-offset-2 active:scale-95"
       >
         <span className="relative flex h-2.5 w-2.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D1B8AB] opacity-75" />
+          {!shouldReduceMotion && (
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D1B8AB] opacity-75" />
+          )}
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#F4E9DF]" />
         </span>
         <MessageCircle className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />

@@ -1,21 +1,85 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { useEnquiryModal } from '../context/EnquiryContext.jsx';
-import { siteConfig } from '../data/siteConfig.js';
+import { apiRequest } from '../services/api.js';
 import Container from './Container.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
+
+const DISMISS_KEY_PREFIX = 'hkcl_announcement_dismissed_';
+
+function isAnnouncementDismissed(id) {
+  if (typeof window === 'undefined' || !id) return false;
+  try {
+    return window.sessionStorage.getItem(`${DISMISS_KEY_PREFIX}${id}`) === '1';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Prominent editorial announcement banner below the navbar.
- * Reads from `siteConfig.announcements[0]` so batch promotions can be updated in one place.
+ * Reads the highest-priority active, non-expired announcement from GET /api/announcements.
+ * Keys sessionStorage dismissal by announcement ID so fresh announcements are not hidden by stale dismissals.
  */
 export default function AnnouncementStrip() {
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissedId, setDismissedId] = useState(null);
+  const [primary, setPrimary] = useState(null);
   const { openEnquiry } = useEnquiryModal();
+  const { language, t } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
-  const primary = siteConfig.announcements?.[0];
+
+  useEffect(() => {
+    let cancelled = false;
+
+    apiRequest('/announcements')
+      .then((res) => {
+        if (cancelled) return;
+        const first =
+          res?.success && Array.isArray(res.announcements) && res.announcements.length > 0
+            ? res.announcements[0]
+            : null;
+        setPrimary(first);
+      })
+      .catch(() => {
+        if (!cancelled) setPrimary(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (!primary) return null;
+
+  const idKey = primary._id || primary.id || primary.text;
+  const dismissed = dismissedId === idKey || isAnnouncementDismissed(idKey);
+
+  const displayText =
+    language === 'hinglish' && primary.textHinglish ? primary.textHinglish : primary.text;
+  const ctaLabel = primary.ctaLabel || t('Enquire', 'Enquiry');
+  const ctaLink = (primary.ctaLink || '').trim();
+  const isInternalLink = ctaLink.startsWith('/') && !ctaLink.startsWith('//');
+  const isExternalLink = /^https?:\/\//i.test(ctaLink);
+
+  const handleDismiss = () => {
+    setDismissedId(idKey);
+    try {
+      window.sessionStorage.setItem(`${DISMISS_KEY_PREFIX}${idKey}`, '1');
+    } catch {
+      // Ignore storage errors gracefully
+    }
+  };
+
+  const bgColor =
+    typeof primary.bgColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(primary.bgColor)
+      ? primary.bgColor
+      : '#236B79';
+  const textColor =
+    typeof primary.textColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(primary.textColor)
+      ? primary.textColor
+      : '#FAF7F3';
 
   return (
     <AnimatePresence>
@@ -27,7 +91,8 @@ export default function AnnouncementStrip() {
           animate={{ opacity: 1, y: 0 }}
           exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="on-dark relative overflow-hidden border-b border-white/15 bg-[#236B79] text-[#FAF7F3]"
+          style={{ backgroundColor: bgColor, color: textColor }}
+          className="relative overflow-hidden border-b border-white/15"
         >
           {/* Subtle decorative radial peach glow */}
           <div
@@ -35,43 +100,66 @@ export default function AnnouncementStrip() {
             className="pointer-events-none absolute -right-16 -top-12 h-40 w-72 rounded-full bg-[#D1B8AB]/20 blur-2xl"
           />
 
-          <Container className="relative z-10 py-3.5 sm:py-4">
-            <div className="flex items-start justify-between gap-4 sm:items-center">
-              {/* Left + CTA: single row on sm+, compact 2-row on mobile */}
-              <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                <div className="min-w-0">
-                  {primary.badge && (
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D1B8AB]">
-                      {primary.badge}
-                    </p>
-                  )}
-                  <p className="mt-0.5 font-display text-base font-semibold tracking-tight text-[#FAF7F3] sm:text-lg">
-                    {primary.title}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => openEnquiry({ source: 'announcement-strip' })}
-                  className="group inline-flex min-h-10 w-fit shrink-0 items-center gap-2 rounded-full bg-[#F4E9DF] px-5 py-2 text-xs font-semibold text-[#252E30] transition-all duration-200 hover:bg-white hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF] sm:text-sm"
+          <Container className="relative z-10 flex min-h-[56px] items-center py-2.5 sm:min-h-[52px]">
+            <div className="flex w-full items-center justify-between gap-3 sm:gap-6">
+              <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
+                <p
+                  style={{ color: textColor }}
+                  className="truncate font-display text-sm font-semibold tracking-tight sm:text-base"
                 >
-                  <span>Enquire Now</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </button>
+                  {displayText}
+                </p>
               </div>
 
-              {/* Close button aligned at far right */}
-              <button
-                type="button"
-                onClick={() => setDismissed(true)}
-                aria-label="Dismiss announcement"
-                className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#F4E9DF] transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF] sm:mt-0"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                {isInternalLink ? (
+                  <Link
+                    to={ctaLink}
+                    className="group inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#F4E9DF] px-4 py-1.5 text-xs font-semibold text-[#252E30] transition-all duration-200 hover:bg-white hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]"
+                  >
+                    <span>{ctaLabel}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ) : isExternalLink ? (
+                  <a
+                    href={ctaLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#F4E9DF] px-4 py-1.5 text-xs font-semibold text-[#252E30] transition-all duration-200 hover:bg-white hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]"
+                  >
+                    <span>{ctaLabel}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openEnquiry({ source: 'announcement-strip' })}
+                    className="group inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#F4E9DF] px-4 py-1.5 text-xs font-semibold text-[#252E30] transition-all duration-200 hover:bg-white hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]"
+                  >
+                    <span>{ctaLabel}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
+
+                {/* Close button aligned at far right */}
+                <button
+                  type="button"
+                  onClick={handleDismiss}
+                  aria-label="Dismiss announcement"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#F4E9DF] transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </Container>
         </motion.div>

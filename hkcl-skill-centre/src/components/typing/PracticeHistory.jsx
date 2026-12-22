@@ -1,10 +1,6 @@
-import { formatDurationLabel } from '../../utils/typingUtils.js';
-
-const CHART_W = 640;
-const CHART_H = 160;
-const PAD = { top: 14, right: 16, bottom: 24, left: 36 };
-const PLOT_W = CHART_W - PAD.left - PAD.right;
-const PLOT_H = CHART_H - PAD.top - PAD.bottom;
+import { Fragment, useState } from 'react';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { formatDurationLabel, formatTime } from '../../utils/typingUtils.js';
 
 function formatShortDate(isoString) {
   try {
@@ -16,179 +12,190 @@ function formatShortDate(isoString) {
       minute: '2-digit',
     });
   } catch {
-    return isoString;
+    return isoString || '—';
   }
 }
 
+function formatLanguageLabel(item) {
+  if (!item.language) return 'English';
+  if (item.language === 'hindi') {
+    const layout = item.hindiLayout === 'krutidev' ? 'Kruti Dev 010' : 'Mangal';
+    return `Hindi (${layout})`;
+  }
+  return 'English';
+}
+
 export default function PracticeHistory({ entries = [], onClearHistory }) {
+  const [expandedId, setExpandedId] = useState(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+
   if (entries.length === 0) {
     return (
       <section
         aria-label="Practice history"
-        className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6"
+        className="rounded-3xl border border-[#252E30]/14 bg-white p-6"
       >
-        <h2 className="text-base font-semibold text-brand-950">Recent Practice History</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Complete a typing test to save your WPM, accuracy, and target progress locally in this browser.
+        <h2 className="font-display text-lg font-semibold text-[#252E30]">
+          Recent Typing History
+        </h2>
+        <p className="mt-1.5 text-sm text-[#526063]">
+          Complete a practice or timed test session to save your WPM, accuracy, and details locally in this browser.
         </p>
       </section>
     );
   }
 
-  // Chronological order (oldest -> newest) for the progress chart
-  const chronological = [...entries].slice(0, 12).reverse();
-  const maxWpm = Math.max(
-    40,
-    ...chronological.map((item) => Math.max(item.wpm || 0, item.targetWpm || 0))
-  );
-  const yMax = Math.ceil((maxWpm + 5) / 20) * 20;
-
-  const getX = (idx) => {
-    if (chronological.length <= 1) return PAD.left + PLOT_W / 2;
-    return PAD.left + (idx / (chronological.length - 1)) * PLOT_W;
-  };
-  const getY = (wpm) => PAD.top + PLOT_H - (Math.min(yMax, Math.max(0, wpm)) / yMax) * PLOT_H;
-
-  const points = chronological
-    .map((item, idx) => `${getX(idx).toFixed(1)},${getY(item.wpm).toFixed(1)}`)
-    .join(' ');
-
   return (
     <section
       aria-label="Practice history"
-      className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6"
+      className="rounded-3xl border border-[#252E30]/14 bg-white p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-brand-950">
-            Recent Practice History
+          <h2 className="font-display text-lg font-semibold text-[#252E30] sm:text-xl">
+            Recent Typing History
           </h2>
-          <p className="text-xs text-slate-500">
-            Saved locally in your browser ({entries.length} {entries.length === 1 ? 'session' : 'sessions'})
+          <p className="mt-0.5 text-xs text-[#526063]">
+            Saved locally in your browser ({entries.length} {entries.length === 1 ? 'attempt' : 'attempts'})
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onClearHistory}
-          className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-        >
-          Clear History
-        </button>
+        {!confirmClear ? (
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#252E30]/18 bg-[#FAF7F3] px-3.5 text-xs font-semibold text-[#252E30] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Clear History</span>
+          </button>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1">
+            <span className="text-xs font-medium text-rose-800">Clear all saved history?</span>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmClear(false);
+                setExpandedId(null);
+                if (onClearHistory) onClearHistory();
+              }}
+              className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold text-white hover:bg-rose-700"
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              className="rounded-full border border-[#252E30]/18 bg-white px-3 py-1 text-xs font-semibold text-[#252E30] hover:bg-[#FAF7F3]"
+            >
+              Cancel
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Simple Progress Chart */}
-      <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/50 p-3 sm:p-4">
-        <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="font-medium text-brand-950">WPM Progress (Recent Sessions)</span>
-          <span className="text-slate-500">Oldest → Latest</span>
-        </div>
-        <svg
-          viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-          className="h-auto w-full select-none overflow-visible"
-          role="img"
-          aria-label="Progress chart of recent typing test WPM"
-        >
-          {[0, 0.5, 1].map((ratio) => {
-            const y = PAD.top + PLOT_H * (1 - ratio);
-            return (
-              <g key={ratio}>
-                <line
-                  x1={PAD.left}
-                  y1={y}
-                  x2={PAD.left + PLOT_W}
-                  y2={y}
-                  stroke="#e2e8f0"
-                  strokeDasharray={ratio === 0 ? undefined : '3 3'}
-                />
-                <text
-                  x={PAD.left - 6}
-                  y={y + 4}
-                  textAnchor="end"
-                  className="fill-slate-500 text-[10px] tabular-nums"
-                >
-                  {Math.round(yMax * ratio)}
-                </text>
-              </g>
-            );
-          })}
-
-          {chronological.length > 1 && (
-            <polyline
-              fill="none"
-              stroke="#1a4690"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              points={points}
-            />
-          )}
-
-          {chronological.map((item, idx) => {
-            const x = getX(idx);
-            const y = getY(item.wpm);
-            return (
-              <g key={item.id || idx}>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="4"
-                  fill={item.targetAchieved ? '#059669' : '#1a4690'}
-                  stroke="#ffffff"
-                  strokeWidth="1.5"
-                />
-                <text
-                  x={x}
-                  y={y - 8}
-                  textAnchor="middle"
-                  className="fill-brand-950 text-[10px] font-semibold tabular-nums"
-                >
-                  {item.wpm}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      {/* Recent Test Results Table */}
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[520px] text-left text-xs sm:text-sm">
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-              <th className="py-2 pr-3">Date</th>
-              <th className="py-2 px-3">Duration</th>
-              <th className="py-2 px-3">WPM</th>
-              <th className="py-2 px-3">Accuracy</th>
-              <th className="py-2 px-3">Target</th>
-              <th className="py-2 pl-3 text-right">Status</th>
+            <tr className="border-b border-[#252E30]/12 text-xs font-semibold text-[#526063]">
+              <th className="py-2.5 pr-3">Date</th>
+              <th className="py-2.5 px-3">Language</th>
+              <th className="py-2.5 px-3">Mode</th>
+              <th className="py-2.5 px-3">Net WPM</th>
+              <th className="py-2.5 px-3">Accuracy</th>
+              <th className="py-2.5 px-3">Duration</th>
+              <th className="py-2.5 pl-3 text-right">Details</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
-            {entries.slice(0, 8).map((item) => (
-              <tr key={item.id} className="text-slate-700">
-                <td className="py-2.5 pr-3 whitespace-nowrap text-slate-600">
-                  {formatShortDate(item.date)}
-                </td>
-                <td className="py-2.5 px-3 whitespace-nowrap">
-                  {formatDurationLabel(item.durationSeconds)}
-                </td>
-                <td className="py-2.5 px-3 font-semibold text-brand-950 tabular-nums">
-                  {item.wpm} WPM
-                </td>
-                <td className="py-2.5 px-3 tabular-nums">{item.accuracy}%</td>
-                <td className="py-2.5 px-3 tabular-nums">{item.targetWpm} WPM</td>
-                <td className="py-2.5 pl-3 text-right">
-                  <span
-                    className={`text-xs font-semibold ${
-                      item.targetAchieved ? 'text-emerald-700' : 'text-slate-600'
-                    }`}
-                  >
-                    {item.targetAchieved ? 'Achieved' : 'Practiced'}
-                  </span>
-                </td>
-              </tr>
-            ))}
+          <tbody className="divide-y divide-[#252E30]/10">
+            {entries.slice(0, 15).map((item) => {
+              const isExpanded = expandedId === item.id;
+              return (
+                <Fragment key={item.id}>
+                  <tr className="text-[#252E30] hover:bg-[#FAF7F3]/70">
+                    <td className="whitespace-nowrap py-3 pr-3 text-[#526063]">
+                      {formatShortDate(item.date)}
+                    </td>
+                    <td className="whitespace-nowrap py-3 px-3 font-medium">
+                      {formatLanguageLabel(item)}
+                    </td>
+                    <td className="whitespace-nowrap py-3 px-3 capitalize text-[#526063]">
+                      {item.mode === 'practice' ? 'Practice' : 'Test'}
+                    </td>
+                    <td className="whitespace-nowrap py-3 px-3 font-semibold text-[#236B79] tabular-nums">
+                      {item.wpm ?? 0} WPM
+                    </td>
+                    <td className="whitespace-nowrap py-3 px-3 tabular-nums">
+                      {item.accuracy ?? 0}%
+                    </td>
+                    <td className="whitespace-nowrap py-3 px-3 text-[#526063] tabular-nums">
+                      {item.elapsedSeconds
+                        ? formatTime(item.elapsedSeconds)
+                        : formatDurationLabel(item.durationSeconds || 60)}
+                    </td>
+                    <td className="whitespace-nowrap py-3 pl-3 text-right">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#252E30]/15 bg-[#FAF7F3] px-2.5 py-1 text-xs font-semibold text-[#236B79] hover:bg-[#E6F0F2]"
+                      >
+                        <span>{isExpanded ? 'Hide' : 'View'}</span>
+                        {isExpanded ? (
+                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                  {isExpanded && (
+                    <tr className="bg-[#FAF7F3]/80">
+                      <td colSpan={7} className="px-4 py-3.5">
+                        <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4 lg:grid-cols-6">
+                          <div>
+                            <p className="text-[#526063]">Passage</p>
+                            <p className="mt-0.5 font-semibold text-[#252E30]">
+                              {item.passageTitle || 'Saved Session'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[#526063]">Gross Speed</p>
+                            <p className="mt-0.5 font-semibold tabular-nums text-[#252E30]">
+                              {item.grossWpm ?? item.wpm ?? 0} WPM
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[#526063]">Correct / Incorrect</p>
+                            <p className="mt-0.5 font-semibold tabular-nums text-[#252E30]">
+                              {item.correctChars ?? '—'} / {item.incorrectChars ?? '—'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[#526063]">Total Typed</p>
+                            <p className="mt-0.5 font-semibold tabular-nums text-[#252E30]">
+                              {item.totalTyped ?? '—'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[#526063]">Backspace / Delete</p>
+                            <p className="mt-0.5 font-semibold tabular-nums text-[#252E30]">
+                              {item.backspaceCount ?? 0} / {item.deleteCount ?? 0}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[#526063]">Difficulty</p>
+                            <p className="mt-0.5 font-semibold capitalize text-[#252E30]">
+                              {item.difficulty || '—'}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>

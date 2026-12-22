@@ -32,6 +32,8 @@
   --color-peach: #D1B8AB;
   --color-surface: #FAF7F3;
   --color-ink: #252E30;
+  --color-amber-cta: #F59E0B;
+  --color-amber-cta-hover: #D97706;
 
   --color-muted: #526063;
 }
@@ -50,6 +52,8 @@
   --peach-soft: #D1B8AB;
   --surface-light: #FAF7F3;
   --ink-dark: #252E30;
+  --amber-cta: #F59E0B;
+  --amber-cta-hover: #D97706;
 
   /* Editorial surface tokens */
   --glass-bg: rgba(250, 247, 243, 0.92);
@@ -69,18 +73,6 @@
     overflow-x: clip;
     background-color: var(--bg-page);
     font-size: 16px;
-  }
-
-  @media (min-width: 1024px) {
-    html {
-      font-size: 17px;
-    }
-  }
-
-  @media (min-width: 1440px) {
-    html {
-      font-size: 18px;
-    }
   }
 
   body {
@@ -258,5 +250,16 @@ details > summary::-webkit-details-marker {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  aside {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
   }
 }

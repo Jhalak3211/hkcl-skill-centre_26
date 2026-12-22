@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowRight, Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import Container from './Container.jsx';
 import Brand from './Brand.jsx';
 import Button from './Button.jsx';
@@ -7,8 +8,10 @@ import { ContactMobileIllustration } from './EditorialIllustrations.jsx';
 import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import { siteConfig } from '../data/siteConfig.js';
 import {
-  getAddressLines,
-  getMailtoHref,
+  fetchPublicSiteSettings,
+  getFallbackSiteSettings,
+} from '../services/siteSettingsService.js';
+import {
   getTelHref,
   getWhatsAppHref,
 } from '../utils/contact.js';
@@ -41,13 +44,32 @@ const linkStyle =
   'inline-flex min-h-8 items-center rounded-sm text-sm leading-5 text-[#FAF7F3]/90 transition-colors hover:text-[#F4E9DF] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]';
 
 export default function Footer() {
-  const { contact, social } = siteConfig;
+  const [settings, setSettings] = useState(() => getFallbackSiteSettings());
   const { openEnquiry } = useEnquiryModal();
 
-  const tel = getTelHref();
-  const whatsapp = getWhatsAppHref();
-  const mailto = getMailtoHref('Course enquiry – HKCL Skill Centre');
-  const addressLines = getAddressLines();
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicSiteSettings().then((data) => {
+      if (!cancelled && data) setSettings(data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const { contact, social } = settings;
+  const tel = contact.phoneE164 ? `tel:${contact.phoneE164}` : getTelHref();
+  const whatsapp = contact.whatsappNumber
+    ? `https://wa.me/${String(contact.whatsappNumber).replace(/\D/g, '')}`
+    : getWhatsAppHref();
+  const mailto = contact.email
+    ? `mailto:${contact.email}?subject=${encodeURIComponent('Course enquiry – HKCL Skill Centre')}`
+    : '';
+  const addressLines = [
+    ...(Array.isArray(contact.addressLines) ? contact.addressLines : []),
+    [contact.city, contact.state, contact.postalCode].filter(Boolean).join(', '),
+    contact.country,
+  ].filter(Boolean);
 
   const socialLinks = [
     {
@@ -223,7 +245,16 @@ export default function Footer() {
       <div className="border-t border-white/15 bg-[#252E30]/20">
         <Container className="flex flex-col gap-2 py-4 text-xs text-[#F4E9DF]/80 sm:flex-row sm:items-center sm:justify-between sm:pr-40">
           <p>&copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
-          <p>Barnala Road, {siteConfig.locationName}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p>Barnala Road, {siteConfig.locationName}</p>
+            <Link
+              to="/admin/login"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-[#FAF7F3] transition-colors hover:bg-[#F4E9DF] hover:text-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]"
+            >
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              <span>Admin Login</span>
+            </Link>
+          </div>
         </Container>
       </div>
     </footer>

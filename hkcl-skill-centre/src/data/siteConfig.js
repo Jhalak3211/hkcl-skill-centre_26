@@ -34,9 +34,9 @@ export const siteConfig = {
   description:
     'HKCL Skill Centre in Sirsa, Haryana offers HS-CIT computer courses, HCOC career-oriented certificate courses and typing training. View courses, fees and contact details.',
 
-  // PLACEHOLDER: replace with your real domain (no trailing slash needed).
+  // Optional fallback domain (no trailing slash). Prefer setting VITE_SITE_URL in production.
   // Used for canonical links, Open Graph tags, sitemap.xml and robots.txt.
-  siteUrl: 'https://www.example.com',
+  siteUrl: '',
 
   contact: {
     phoneDisplay: '+91 79889 19393',

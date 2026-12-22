@@ -8,21 +8,28 @@ import TypingPassage from '../components/typing/TypingPassage.jsx';
 import TypingInput from '../components/typing/TypingInput.jsx';
 import TypingResult from '../components/typing/TypingResult.jsx';
 import TypingSetupFlow from '../components/typing/TypingSetupFlow.jsx';
+import PracticeHistory from '../components/typing/PracticeHistory.jsx';
+import TypingPassBanner from '../components/typing/TypingPassBanner.jsx';
 import {
   DEFAULT_DURATION_SECONDS,
   DEFAULT_TARGET_WPM,
   DIFFICULTY_LEVELS,
-  DURATION_OPTIONS,
-  HINDI_LAYOUTS,
   analyzeCharacterErrors,
   calculateTargetComparison,
   calculateTypingStats,
   getPassagesForConfig,
   getRandomPassage,
 } from '../utils/typingUtils.js';
-import { savePracticeResult } from '../utils/typingHistory.js';
+import { normalizeKrutiDevInput } from '../utils/krutiDevMapper.js';
+import { apiRequest } from '../services/api.js';
+import {
+  clearPracticeHistory,
+  loadPracticeHistory,
+  savePracticeResult,
+} from '../utils/typingHistory.js';
 
 const viewEase = [0.22, 1, 0.36, 1];
+const DIFF_TO_API = { basic: 'easy', standard: 'medium', advanced: 'hard' };
 
 export default function TypingTest() {
   const shouldReduceMotion = useReducedMotion();
@@ -40,10 +47,156 @@ export default function TypingTest() {
   const [customPassageText, setCustomPassageText] = useState('');
   const [setupError, setSetupError] = useState('');
 
-  const availablePassages = useMemo(
-    () => getPassagesForConfig({ language, difficulty }),
-    [language, difficulty]
-  );
+  const [dbPassages, setDbPassages] = useState([]);
+  const [dbFonts, setDbFonts] = useState([]);
+  const [selectedFontId, setSelectedFontId] = useState('');
+  const [activeStudent, setActiveStudent] = useState(null);
+  const [demoStatus, setDemoStatus] = useState(null);
+  const [demoBlockedMessage, setDemoBlockedMessage] = useState('');
+
+  // Silently check existing student HttpOnly cookie session & server-side daily demo status
+  useEffect(() => {
+    let cancelled = false;
+
+    apiRequest('/typing/auth/me')
+      .then((res) => {
+        if (cancelled) return;
+        if (res?.authenticated) {
+          setActiveStudent({
+            studentId: res.studentId,
+            studentName: res.studentName,
+            validUntil: res.validUntil,
+          });
+          setDemoBlockedMessage('');
+        }
+      })
+      .catch(() => {
+        // Not logged in — check server-side daily free demo status
+        if (cancelled) return;
+        apiRequest('/typing/demo/status')
+          .then((d) => {
+            if (!cancelled && d?.success) {
+              setDemoStatus({ used: d.used, remaining: d.remaining, limit: d.limit, date: d.date });
+            }
+          })
+          .catch(() => {});
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Fetch published passages (server checks HttpOnly student cookie or Bearer header) & active fonts
+  useEffect(() => {
+    let cancelled = false;
+    const headers = activeStudent?.studentToken
+      ? { Authorization: `Bearer ${activeStudent.studentToken}` }
+      : undefined;
+
+    apiRequest('/typing/passages', headers ? { headers } : undefined)
+      .then((res) => {
+        if (!cancelled && res?.success && Array.isArray(res.passages)) {
+          setDbPassages(res.passages);
+        }
+      })
+      .catch(() => {
+        // Gracefully fall back to static passages
+      });
+    apiRequest('/typing/fonts')
+      .then((res) => {
+        if (!cancelled && res?.success && Array.isArray(res.fonts)) {
+          setDbFonts(res.fonts);
+        }
+      })
+      .catch(() => {
+        // Gracefully fall back to system/default fonts
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStudent]);
+
+  const handleStudentLoggedIn = useCallback((studentData) => {
+    setActiveStudent(studentData);
+    setDemoBlockedMessage('');
+  }, []);
+
+  const handleStudentLogout = useCallback(async () => {
+    try {
+      await apiRequest('/typing/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local state regardless
+    }
+    setActiveStudent(null);
+    setDurationSeconds(60);
+    apiRequest('/typing/demo/status')
+      .then((d) => {
+        if (d?.success) setDemoStatus({ used: d.used, remaining: d.remaining, limit: d.limit, date: d.date });
+      })
+      .catch(() => {});
+  }, []);
+
+  const availableFonts = useMemo(() => {
+    const apiLang = language === 'hindi' ? 'hi' : 'en';
+    return dbFonts.filter((f) => f.language === apiLang || f.language === 'both');
+  }, [dbFonts, language]);
+
+  const activeFont = useMemo(() => {
+    if (availableFonts.length === 0) return null;
+    return (
+      availableFonts.find((f) => f._id === selectedFontId) ||
+      availableFonts.find((f) => f.isDefault) ||
+      availableFonts[0]
+    );
+  }, [availableFonts, selectedFontId]);
+
+  const activeFontFamily = activeFont?.cssFamily || '';
+
+  // Dynamically inject stylesheet (<link>) or direct font file (@font-face) for selected font
+  useEffect(() => {
+    const url = (activeFont?.sourceUrl || '').trim();
+    if (!url) return undefined;
+    const isDirectFile = /\.(woff2?|ttf|otf)(\?.*)?$/i.test(url);
+
+    if (isDirectFile) {
+      const styleId = `hkcl-font-face-${activeFont._id}`;
+      if (document.getElementById(styleId)) return undefined;
+      const familyName = (activeFont.cssFamily.split(',')[0] || activeFont.name)
+        .replace(/['"]/g, '')
+        .trim();
+      const style = document.createElement('style');
+      style.id = styleId;
+      style.textContent = `@font-face { font-family: '${familyName}'; src: url('${url}'); font-display: swap; }`;
+      document.head.appendChild(style);
+      return undefined;
+    }
+
+    const linkId = `hkcl-font-link-${activeFont._id}`;
+    if (document.getElementById(linkId)) return undefined;
+    const link = document.createElement('link');
+    link.id = linkId;
+    link.rel = 'stylesheet';
+    link.href = url;
+    document.head.appendChild(link);
+    return undefined;
+  }, [activeFont]);
+
+  const availablePassages = useMemo(() => {
+    const apiLang = language === 'hindi' ? 'hi' : 'en';
+    const apiDiff = DIFF_TO_API[difficulty] || 'medium';
+    const matchingDb = dbPassages
+      .filter((p) => p.language === apiLang && p.difficulty === apiDiff)
+      .map((p) => ({
+        id: `db-${p._id}`,
+        title: p.title,
+        text: p.content,
+        category: p.category,
+        wordCount: p.wordCount,
+      }));
+    if (matchingDb.length > 0) return matchingDb;
+    return getPassagesForConfig({ language, difficulty });
+  }, [dbPassages, language, difficulty]);
 
   const [selectedPassageId, setSelectedPassageId] = useState(() => availablePassages[0]?.id || '');
 
@@ -65,6 +218,7 @@ export default function TypingTest() {
   const [backspaceMode, setBackspaceMode] = useState('full'); // 'full' | 'word' | 'off'
   const [passageHidden, setPassageHidden] = useState(false);
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
+  const [practiceHistory, setPracticeHistory] = useState(() => loadPracticeHistory());
 
   const inputRef = useRef(null);
   const latestInputRef = useRef({ passage, typedText });
@@ -132,38 +286,80 @@ export default function TypingTest() {
     setSetupError('');
   };
 
-  const handleStartTest = (e) => {
+  const handleApplyPreset = (preset) => {
+    setLanguage(preset.language);
+    setHindiLayout(preset.hindiLayout);
+    setDifficulty(preset.difficulty);
+    setMode(preset.mode);
+    setDurationSeconds(preset.durationSeconds);
+    setCustomPassageText('');
+    const pool = getPassagesForConfig({
+      language: preset.language,
+      difficulty: preset.difficulty,
+    });
+    setSelectedPassageId(pool[0]?.id || '');
+    setSetupError('');
+  };
+
+  const handleStartTest = async (e) => {
     e.preventDefault();
     const trimmedCustom = customPassageText.trim();
+
+    let nextPassageText = '';
+    let nextPassageTitle = '';
 
     if (trimmedCustom.length > 0) {
       if (trimmedCustom.length < 15) {
         setSetupError('Please paste at least 15 characters for a custom passage, or clear it to use a selected passage.');
         return;
       }
-      setSetupError('');
-      resetSessionState({
-        nextPassageText: trimmedCustom.replace(/\s+/g, ' '),
-        nextPassageTitle: 'Custom Passage',
-        nextDuration: durationSeconds,
-        shouldFocus: true,
-      });
-      setView('session');
-      return;
+      nextPassageText = trimmedCustom.replace(/\s+/g, ' ');
+      nextPassageTitle = 'Custom Passage';
+    } else {
+      const chosen =
+        availablePassages.find((p) => p.id === selectedPassageId) || availablePassages[0];
+      if (!chosen) {
+        setSetupError('Please select a passage or paste custom text.');
+        return;
+      }
+      nextPassageText = chosen.text;
+      nextPassageTitle = chosen.title;
     }
 
-    const chosen =
-      availablePassages.find((p) => p.id === selectedPassageId) || availablePassages[0];
-    if (!chosen) {
-      setSetupError('Please select a passage or paste custom text.');
-      return;
+    // Enforce server-side daily free demo cap on test start for non-logged-in users
+    let effectiveDuration = durationSeconds;
+    if (!activeStudent) {
+      effectiveDuration = Math.min(durationSeconds, 60);
+      try {
+        const consumed = await apiRequest('/typing/demo/consume', { method: 'POST' });
+        if (consumed?.success) {
+          setDemoStatus({
+            used: consumed.used,
+            remaining: consumed.remaining,
+            limit: consumed.limit,
+            date: consumed.date,
+          });
+          setDemoBlockedMessage('');
+        }
+      } catch (err) {
+        const msg =
+          err?.message ||
+          'You have used all free demo tests for today. Log in with your Student ID to continue.';
+        if (err?.status === 429) {
+          const limit = demoStatus?.limit ?? 1;
+          setDemoStatus({ used: limit, remaining: 0, limit, date: demoStatus?.date });
+          setDemoBlockedMessage(msg);
+        }
+        setSetupError(msg);
+        return;
+      }
     }
 
     setSetupError('');
     resetSessionState({
-      nextPassageText: chosen.text,
-      nextPassageTitle: chosen.title,
-      nextDuration: durationSeconds,
+      nextPassageText,
+      nextPassageTitle,
+      nextDuration: effectiveDuration,
       shouldFocus: true,
     });
     setView('session');
@@ -268,7 +464,20 @@ export default function TypingTest() {
         setStatus('running');
       }
 
-      if (!customPassageText.trim() && nextValue.length >= passage.length - 10) {
+      if (customPassageText.trim()) {
+        const comparableNext =
+          language === 'hindi' && hindiLayout === 'krutidev'
+            ? normalizeKrutiDevInput(nextValue)
+            : nextValue;
+        setTypedText(nextValue);
+        if (passage.length > 0 && comparableNext.length >= passage.length) {
+          setStatus('finished');
+          setView('result');
+        }
+        return;
+      }
+
+      if (nextValue.length >= passage.length - 10) {
         const nextChunk = getRandomPassage(passage, { language, difficulty });
         if (nextChunk) {
           setPassage((prev) => `${prev} ${nextChunk}`);
@@ -285,6 +494,14 @@ export default function TypingTest() {
     setView('result');
   };
 
+  const comparableTypedText = useMemo(
+    () =>
+      language === 'hindi' && hindiLayout === 'krutidev'
+        ? normalizeKrutiDevInput(typedText)
+        : typedText,
+    [typedText, language, hindiLayout]
+  );
+
   const effectiveDurationForStats = mode === 'test' ? durationSeconds : Math.max(1, practiceElapsed);
   const effectiveTimeLeftForStats = mode === 'test' ? timeLeft : 0;
 
@@ -292,11 +509,11 @@ export default function TypingTest() {
     () =>
       calculateTypingStats({
         passage,
-        typedText,
+        typedText: comparableTypedText,
         durationSeconds: effectiveDurationForStats,
         timeLeft: effectiveTimeLeftForStats,
       }),
-    [passage, typedText, effectiveDurationForStats, effectiveTimeLeftForStats]
+    [passage, comparableTypedText, effectiveDurationForStats, effectiveTimeLeftForStats]
   );
 
   const targetComparison = useMemo(
@@ -312,9 +529,9 @@ export default function TypingTest() {
   const errorAnalysis = useMemo(
     () =>
       status === 'finished'
-        ? analyzeCharacterErrors(passage, typedText)
+        ? analyzeCharacterErrors(passage, comparableTypedText)
         : { totalErrors: 0, topMistyped: [] },
-    [status, passage, typedText]
+    [status, passage, comparableTypedText]
   );
 
   useEffect(() => {
@@ -322,17 +539,40 @@ export default function TypingTest() {
     savedRunRef.current = true;
     if (stats.totalTyped === 0) return;
 
-    savePracticeResult({
+    const updated = savePracticeResult({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       date: new Date().toISOString(),
+      language,
+      hindiLayout: language === 'hindi' ? hindiLayout : null,
+      mode,
+      difficulty,
+      passageTitle: passageTitle || 'Typing Session',
       durationSeconds: stats.durationSeconds,
+      elapsedSeconds: stats.elapsedSeconds,
       wpm: stats.wpm,
       grossWpm: stats.grossWpm,
       accuracy: stats.accuracy,
+      correctChars: stats.correctChars,
+      incorrectChars: stats.incorrectChars,
+      totalTyped: stats.totalTyped,
+      backspaceCount,
+      deleteCount,
       targetWpm: DEFAULT_TARGET_WPM,
       targetAchieved: targetComparison.targetAchieved,
     });
-  }, [status, stats, targetComparison.targetAchieved]);
+    setPracticeHistory(updated);
+  }, [
+    status,
+    stats,
+    targetComparison.targetAchieved,
+    language,
+    hindiLayout,
+    mode,
+    difficulty,
+    passageTitle,
+    backspaceCount,
+    deleteCount,
+  ]);
 
   const handleTryAgain = () => {
     const trimmedCustom = customPassageText.trim();
@@ -391,33 +631,53 @@ export default function TypingTest() {
       />
 
       {view === 'setup' ? (
-        <TypingSetupFlow
-          studentName={studentName}
-          onStudentNameChange={setStudentName}
-          language={language}
-          onLanguageChange={handleLanguageChange}
-          hindiLayout={hindiLayout}
-          onHindiLayoutChange={setHindiLayout}
-          difficulty={difficulty}
-          onDifficultyChange={handleDifficultyChange}
-          mode={mode}
-          onModeChange={setMode}
-          durationSeconds={durationSeconds}
-          onDurationChange={setDurationSeconds}
-          availablePassages={availablePassages}
-          selectedPassageId={selectedPassageId}
-          onSelectPassage={(id) => {
-            setSelectedPassageId(id);
-            setSetupError('');
-          }}
-          customPassageText={customPassageText}
-          onCustomPassageChange={(val) => {
-            setCustomPassageText(val);
-            setSetupError('');
-          }}
-          setupError={setupError}
-          onStartTest={handleStartTest}
-        />
+        <>
+          <Container className="pt-6">
+            <TypingPassBanner
+              activeStudent={activeStudent}
+              demoStatus={demoStatus}
+              demoBlockedMessage={demoBlockedMessage}
+              onLoggedIn={handleStudentLoggedIn}
+              onLogout={handleStudentLogout}
+            />
+          </Container>
+          <TypingSetupFlow
+            studentName={studentName}
+            onStudentNameChange={setStudentName}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+            hindiLayout={hindiLayout}
+            onHindiLayoutChange={setHindiLayout}
+            difficulty={difficulty}
+            onDifficultyChange={handleDifficultyChange}
+            mode={mode}
+            onModeChange={setMode}
+            durationSeconds={activeStudent ? durationSeconds : 60}
+            onDurationChange={(sec) => setDurationSeconds(activeStudent ? sec : 60)}
+            availablePassages={availablePassages}
+            selectedPassageId={selectedPassageId}
+            onSelectPassage={(id) => {
+              setSelectedPassageId(id);
+              setSetupError('');
+            }}
+            customPassageText={customPassageText}
+            onCustomPassageChange={(val) => {
+              setCustomPassageText(val);
+              setSetupError('');
+            }}
+            setupError={setupError}
+            onApplyPreset={handleApplyPreset}
+            onStartTest={handleStartTest}
+          />
+          <section className="bg-[#FAF7F3] pb-16">
+            <Container className="max-w-5xl">
+              <PracticeHistory
+                entries={practiceHistory}
+                onClearHistory={() => setPracticeHistory(clearPracticeHistory())}
+              />
+            </Container>
+          </section>
+        </>
       ) : (
         <section className="min-h-[calc(100svh-140px)] bg-[#FAF7F3] py-8 sm:py-12">
           <Container className="max-w-4xl">
@@ -443,6 +703,23 @@ export default function TypingTest() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {availableFonts.length > 0 && (
+                      <label className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#252E30]/18 bg-white px-3 text-xs font-semibold text-[#252E30]">
+                        <span className="sr-only">Typing font</span>
+                        <select
+                          aria-label="Select typing font"
+                          value={activeFont?._id || ''}
+                          onChange={(e) => setSelectedFontId(e.target.value)}
+                          className="bg-transparent text-xs font-semibold text-[#252E30] focus:outline-none"
+                        >
+                          {availableFonts.map((f) => (
+                            <option key={f._id} value={f._id}>
+                              {f.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <button
                       type="button"
                       onClick={() => setPassageHidden((v) => !v)}
@@ -575,7 +852,14 @@ export default function TypingTest() {
                 <TypingStats
                   timeValue={mode === 'test' ? timeLeft : practiceElapsed}
                   isCountdown={mode === 'test'}
+                  wpm={stats.wpm}
                   grossWpm={stats.grossWpm}
+                  accuracy={stats.accuracy}
+                  correctChars={stats.correctChars}
+                  incorrectChars={stats.incorrectChars}
+                  progressPercent={
+                    passage.length > 0 ? (comparableTypedText.length / passage.length) * 100 : 0
+                  }
                   deleteCount={deleteCount}
                   backspaceCount={backspaceCount}
                   status={status}
@@ -585,10 +869,11 @@ export default function TypingTest() {
                 {/* Passage Display */}
                 <TypingPassage
                   passage={passage}
-                  typedText={typedText}
+                  typedText={comparableTypedText}
                   status={status}
                   highlightEnabled={highlightEnabled}
                   isHidden={passageHidden}
+                  fontFamily={activeFontFamily}
                   onFocusInput={focusInput}
                 />
 
@@ -610,15 +895,29 @@ export default function TypingTest() {
                   onSubmit={handleSubmitSession}
                   onRestart={handleTryAgain}
                   onChangePassage={handleRequestExit}
+                  fontFamily={activeFontFamily}
                 />
               </div>
             )}
 
             {/* ── 3. RESULT SCREEN ─────────────────────────────────────── */}
             {view === 'result' && (
-              <TypingResult
+              <>
+                {!activeStudent && (
+                  <TypingPassBanner
+                    activeStudent={activeStudent}
+                    demoStatus={demoStatus}
+                    demoBlockedMessage={demoBlockedMessage}
+                    onLoggedIn={handleStudentLoggedIn}
+                    onLogout={handleStudentLogout}
+                    compact
+                  />
+                )}
+                <TypingResult
                 studentName={studentName.trim()}
                 passageTitle={passageTitle}
+                languageLabel={languageLabel}
+                difficultyLabel={difficultyLabel}
                 stats={stats}
                 deleteCount={deleteCount}
                 backspaceCount={backspaceCount}
@@ -633,6 +932,7 @@ export default function TypingTest() {
                   setView('setup');
                 }}
               />
+              </>
             )}
           </motion.div>
         </Container>

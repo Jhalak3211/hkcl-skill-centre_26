@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight, Award, GraduationCap, Monitor } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
@@ -15,6 +16,7 @@ import {
 import { galleryImages } from '../data/gallery.js';
 import { siteConfig } from '../data/siteConfig.js';
 import { useEnquiryModal } from '../context/EnquiryContext.jsx';
+import { apiRequest } from '../services/api.js';
 
 const offerings = [
   {
@@ -45,6 +47,38 @@ const approach = [
 export default function About() {
   const photos = galleryImages.slice(0, 2);
   const { openEnquiry } = useEnquiryModal();
+  const [cmsAbout, setCmsAbout] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest('/pages/about')
+      .then((res) => {
+        if (!cancelled && res?.success && res.content) {
+          setCmsAbout(res.content);
+        }
+      })
+      .catch(() => {
+        // Keep static copy as fallback
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const heroTitle = cmsAbout?.heroTitle || 'Practical digital skills for work and study';
+  const heroIntro =
+    cmsAbout?.heroIntro ||
+    'Computer education and career-oriented skill training for students, job seekers, and working professionals in Sirsa.';
+  const whoTitle = cmsAbout?.whoTitle || 'What the centre does';
+  const whoIntro =
+    cmsAbout?.whoIntro ||
+    'We focus on practical computer fluency so learners build lasting confidence in an increasingly digital workplace.';
+  const storyP1 =
+    cmsAbout?.storyParagraph1 ||
+    'Our training covers computer fundamentals, IT skills, digital literacy, and career-oriented programmes designed to strengthen technical capability and support employability.';
+  const storyP2 =
+    cmsAbout?.storyParagraph2 ||
+    'Programmes follow structured curricula, with HS-CIT courses and 120-hour HCOC courses carrying HKCL and HSBTE certificates as listed in each course description.';
 
   return (
     <>
@@ -63,8 +97,8 @@ export default function About() {
                 as="h1"
                 size="lg"
                 onDark
-                title="Practical digital skills for work and study"
-                intro="Computer education and career-oriented skill training for students, job seekers, and working professionals in Sirsa."
+                title={heroTitle}
+                intro={heroIntro}
               />
             </div>
 
@@ -87,10 +121,10 @@ export default function About() {
           <Container>
             <ScrollReveal className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
               <div>
-                <SectionHeading id="who-title" title="What the centre does" />
+                <SectionHeading id="who-title" title={whoTitle} />
 
                 <p className="mt-4 max-w-md text-base leading-relaxed text-[#526063]">
-                  We focus on practical computer fluency so learners build lasting confidence in an increasingly digital workplace.
+                  {whoIntro}
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -122,11 +156,11 @@ export default function About() {
 
               <div className="min-w-0 space-y-4">
                 <p className="text-base leading-relaxed text-[#252E30]/90">
-                  Our training covers computer fundamentals, IT skills, digital literacy, and career-oriented programmes designed to strengthen technical capability and support employability.
+                  {storyP1}
                 </p>
 
                 <p className="text-base leading-relaxed text-[#252E30]/90">
-                  Programmes follow structured curricula, with HS-CIT courses and 120-hour HCOC courses carrying HKCL and HSBTE certificates as listed in each course description.
+                  {storyP2}
                 </p>
 
                 <div className="editorial-cream-panel rounded-3xl p-5 sm:p-6">

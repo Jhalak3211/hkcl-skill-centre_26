@@ -229,37 +229,45 @@ export function evaluateCharacters(passage, typedText) {
 
 /**
  * Calculates live and final typing metrics using consistent formulas:
- * - Net WPM = (Correct characters / 5) / elapsed minutes
- * - Accuracy = (Correct characters / Total typed characters) * 100
+ * - Gross WPM = (Total typed characters / 5) / elapsed minutes
+ * - Net WPM   = (Correct characters / 5) / elapsed minutes
+ * - Accuracy  = (Correct characters / Total typed characters) * 100
+ * Guards against negative values, division by zero, and accuracy > 100%.
  */
-export function calculateTypingStats({ passage, typedText, durationSeconds, timeLeft }) {
+export function calculateTypingStats({ passage = '', typedText = '', durationSeconds = 60, timeLeft = 0 }) {
   const { correctChars, incorrectChars, totalTyped } = evaluateCharacters(passage, typedText);
-  const elapsedSeconds = Math.max(0, durationSeconds - timeLeft);
-  const elapsedMinutes = elapsedSeconds / 60;
+  const safeDuration = Math.max(0, Number(durationSeconds) || 0);
+  const safeTimeLeft = Math.min(safeDuration, Math.max(0, Number(timeLeft) || 0));
+  const elapsedSeconds = Math.max(0, safeDuration - safeTimeLeft);
+  const elapsedMinutes = elapsedSeconds > 0 ? elapsedSeconds / 60 : 0;
 
   const wpm =
-    elapsedSeconds > 0 && correctChars > 0
+    elapsedMinutes > 0 && correctChars > 0
       ? Math.max(0, Math.round(correctChars / 5 / elapsedMinutes))
       : 0;
 
   const rawWpm =
-    elapsedSeconds > 0 && totalTyped > 0
+    elapsedMinutes > 0 && totalTyped > 0
       ? Math.max(0, Math.round(totalTyped / 5 / elapsedMinutes))
       : 0;
 
+  const grossWpm = Math.max(wpm, rawWpm);
+
   const accuracy =
-    totalTyped > 0 ? Math.round((correctChars / totalTyped) * 1000) / 10 : 0;
+    totalTyped > 0
+      ? Math.min(100, Math.max(0, Math.round((correctChars / totalTyped) * 1000) / 10))
+      : 0;
 
   return {
     wpm,
-    rawWpm,
-    grossWpm: rawWpm,
+    rawWpm: grossWpm,
+    grossWpm,
     accuracy,
     correctChars,
     incorrectChars,
     errors: incorrectChars,
     totalTyped,
-    durationSeconds,
+    durationSeconds: safeDuration,
     elapsedSeconds,
   };
 }

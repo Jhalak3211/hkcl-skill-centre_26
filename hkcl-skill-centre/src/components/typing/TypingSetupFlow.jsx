@@ -4,11 +4,59 @@ import { ArrowDown, ArrowRight, Check, ChevronDown, ChevronUp, Maximize2 } from 
 import Container from '../Container.jsx';
 import TypingHeroIllustration from './TypingHeroIllustration.jsx';
 import KeyboardLayoutModal from './KeyboardLayoutModal.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import {
   DIFFICULTY_LEVELS,
   DURATION_OPTIONS,
   HINDI_LAYOUTS,
 } from '../../utils/typingUtils.js';
+
+const PRACTICE_PRESETS = [
+  {
+    id: 'en-practice',
+    title: 'English Typing Practice',
+    hiTitle: 'English Typing Practice',
+    language: 'english',
+    hindiLayout: 'mangal',
+    difficulty: 'basic',
+    mode: 'practice',
+    durationSeconds: 60,
+    meta: 'English · Basic · Untimed Practice',
+  },
+  {
+    id: 'hi-practice',
+    title: 'Hindi Typing Practice',
+    hiTitle: 'Hindi Typing Practice',
+    language: 'hindi',
+    hindiLayout: 'krutidev',
+    difficulty: 'basic',
+    mode: 'practice',
+    durationSeconds: 180,
+    meta: 'Hindi (Kruti Dev 010) · Basic · Practice',
+  },
+  {
+    id: 'clerk-practice',
+    title: 'Clerk Exam Practice',
+    hiTitle: 'Clerk Exam Practice',
+    language: 'english',
+    hindiLayout: 'mangal',
+    difficulty: 'standard',
+    mode: 'test',
+    durationSeconds: 300,
+    meta: 'English · Standard · 5 min Test',
+  },
+  {
+    id: 'general-assessment',
+    title: 'General Typing Assessment',
+    hiTitle: 'General Typing Assessment',
+    language: 'english',
+    hindiLayout: 'mangal',
+    difficulty: 'standard',
+    mode: 'test',
+    durationSeconds: 180,
+    meta: 'English · Standard · 3 min Test',
+  },
+];
 
 const easeOut = [0.22, 1, 0.36, 1];
 
@@ -53,9 +101,11 @@ export default function TypingSetupFlow({
   customPassageText,
   onCustomPassageChange,
   setupError,
+  onApplyPreset,
   onStartTest,
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useLanguage();
 
   // Progressive reveal flags (keeps setup guided without hiding changed options)
   const [hasChosenLanguage, setHasChosenLanguage] = useState(false);
@@ -114,7 +164,7 @@ export default function TypingSetupFlow({
         const el = ref?.current;
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        const targetY = window.scrollY + rect.top - 96;
+        const targetY = window.scrollY + rect.top - 136;
         window.scrollTo({
           top: Math.max(0, targetY),
           behavior: shouldReduceMotion ? 'auto' : 'smooth',
@@ -131,7 +181,7 @@ export default function TypingSetupFlow({
       if (!userScrolledManuallyRef.current && window.scrollY < 40 && !hasChosenLanguage) {
         const el = languageRef.current;
         if (el) {
-          const targetY = window.scrollY + el.getBoundingClientRect().top - 96;
+          const targetY = window.scrollY + el.getBoundingClientRect().top - 136;
           window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
         }
       }
@@ -328,8 +378,53 @@ export default function TypingSetupFlow({
       {/* ── GUIDED SETUP FORM ──────────────────────────────────────── */}
       <form onSubmit={onStartTest} className="pb-20 pt-10 sm:pt-14">
         <Container className="max-w-5xl space-y-12 sm:space-y-16">
+          {/* ── QUICK PRACTICE PRESETS ─────────────────────────────── */}
+          {onApplyPreset && (
+            <section aria-labelledby="typing-presets-title">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 id="typing-presets-title" className="font-display text-xl font-semibold text-[#252E30] sm:text-2xl">
+                    {t('Quick Practice Presets', 'Quick Practice Presets')}
+                  </h2>
+                  <p className="mt-1 text-xs text-[#526063] sm:text-sm">
+                    {t(
+                      'Practice presets using the standard wizard settings (not official examination simulations).',
+                      'Ye practice presets hain (official exam simulation nahi).'
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {PRACTICE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      userScrolledManuallyRef.current = false;
+                      onApplyPreset(preset);
+                      setHasChosenLanguage(true);
+                      if (preset.language === 'hindi') setHasChosenHindiMode(true);
+                      setHasChosenDifficulty(true);
+                      setHasChosenSession(true);
+                      scrollToRef(passageRef, { delay: 180, force: true });
+                    }}
+                    className="flex flex-col justify-between rounded-2xl border border-[#252E30]/15 bg-white p-4 text-left transition-colors duration-200 hover:border-[#236B79] hover:bg-[#F4E9DF]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
+                  >
+                    <span className="font-display text-sm font-semibold text-[#252E30]">
+                      {t(preset.title, preset.hiTitle)}
+                    </span>
+                    <span className="mt-1.5 text-xs tabular-nums text-[#526063]">
+                      {preset.meta}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* ── 2. LANGUAGE SELECTION ──────────────────────────────── */}
-          <section ref={languageRef} id="typing-language-section" className="scroll-mt-28">
+          <section ref={languageRef} id="typing-language-section" className="scroll-mt-36">
             <div className="mb-5">
               <h2 className="font-display text-2xl font-semibold text-[#252E30] sm:text-3xl">
                 1. Choose Your Language
@@ -503,7 +598,7 @@ export default function TypingSetupFlow({
             <motion.section
               ref={difficultyRef}
               id="typing-difficulty-section"
-              className="scroll-mt-28"
+              className="scroll-mt-36"
               {...sectionAnim}
             >
               <div className="mb-5">
@@ -553,7 +648,7 @@ export default function TypingSetupFlow({
             <motion.section
               ref={sessionRef}
               id="typing-session-section"
-              className="scroll-mt-28"
+              className="scroll-mt-36"
               {...sectionAnim}
             >
               <div className="mb-5">
@@ -762,9 +857,9 @@ export default function TypingSetupFlow({
                 </p>
                 <button
                   type="submit"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#236B79] px-8 py-3 text-sm font-semibold text-[#FAF7F3] transition-colors hover:bg-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#F59E0B] px-8 py-3 text-sm font-semibold text-[#252E30] transition-colors duration-200 hover:bg-[#D97706] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
                 >
-                  <span>{mode === 'test' ? 'Start Test' : 'Start Practice'}</span>
+                  <span>{mode === 'test' ? t('Start Test', 'Test Start Karein') : t('Start Practice', 'Practice Start Karein')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>

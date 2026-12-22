@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, MessageCircle, Phone } from 'lucide-react';
+import { ArrowRight, MessageCircle, Phone } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
 import Button from '../components/Button.jsx';
@@ -108,27 +107,6 @@ export default function Contact() {
                       <span>Confirm current fees, instalment options, and eligibility criteria before enrolment.</span>
                     </li>
                   </ul>
-                </section>
-              </ScrollReveal>
-
-              <ScrollReveal delay={0.2}>
-                <section
-                  aria-labelledby="portal-title"
-                  className="group rounded-3xl border border-[#252E30]/15 bg-[#FAF7F3] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#252E30]/35 hover:shadow-md sm:p-7"
-                >
-                  <h2 id="portal-title" className="text-xl font-semibold text-[#252E30]">
-                    Already a student?
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#526063]">
-                    Check learner portal updates and find assistance for current batches, study materials, and certificates.
-                  </p>
-                  <Link
-                    to="/student-login"
-                    className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-[#236B79] underline underline-offset-4 hover:text-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
-                  >
-                    <span>Student Portal &amp; Login Information</span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </Link>
                 </section>
               </ScrollReveal>
             </div>

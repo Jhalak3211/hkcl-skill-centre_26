@@ -351,14 +351,15 @@ export const displayGroups = [
   },
   {
     id: 'design-media',
-    label: 'Graphic Design & Digital Media',
-    description: 'Graphic design, desktop publishing and media editing.',
+    label: 'Design, Media & Technical Tools',
+    description: 'Graphic design, desktop publishing, media editing and technical drafting.',
     courseSlugs: [
       'dtp-adobe',
       'dtp-corel-draw',
       'graphic-designing',
       'photo-editing',
       'video-editing',
+      'autocad',
     ],
   },
   {
@@ -413,19 +414,6 @@ export const displayGroups = [
       'retail-management',
     ],
   },
-  {
-  id: 'design-media',
-  label: 'Design, Media & Technical Tools',
-  description: 'Graphic design, desktop publishing, media editing and technical drafting.',
-  courseSlugs: [
-    'dtp-adobe',
-    'dtp-corel-draw',
-    'graphic-designing',
-    'photo-editing',
-    'video-editing',
-    'autocad',
-  ],
-},
   {
     id: 'other',
     label: 'Typing & Other Courses',

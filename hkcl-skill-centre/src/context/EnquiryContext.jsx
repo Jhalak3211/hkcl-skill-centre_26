@@ -77,7 +77,11 @@ export function EnquiryProvider({ children }) {
       if (promoTriggeredRef.current || isOpenRef.current) return;
 
       const currentPath = pathnameRef.current;
-      if (currentPath === '/typing-test' || currentPath === '/contact') {
+      if (
+        currentPath === '/typing-test' ||
+        currentPath === '/contact' ||
+        currentPath.startsWith('/admin')
+      ) {
         return;
       }
 

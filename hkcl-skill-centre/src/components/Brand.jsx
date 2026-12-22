@@ -1,8 +1,29 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { siteConfig } from '../data/siteConfig.js';
+import { fetchPublicSiteSettings } from '../services/siteSettingsService.js';
+
+const DEFAULT_LOGO_SRC = '/images/hkcl-brand-logo.png';
 
 export default function Brand({ onDark = false, compact = false }) {
   const { logo, name, locationName } = siteConfig;
+  const [customLogoUrl, setCustomLogoUrl] = useState('');
+  const [logoError, setLogoError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicSiteSettings().then((settings) => {
+      if (!cancelled && settings?.logoUrl) {
+        setCustomLogoUrl(settings.logoUrl);
+        setLogoError(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const logoSrc = customLogoUrl && !logoError ? customLogoUrl : DEFAULT_LOGO_SRC;
 
   return (
     <Link
@@ -11,8 +32,9 @@ export default function Brand({ onDark = false, compact = false }) {
       className="group inline-flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
     >
       <img
-        src="/images/hkcl-brand-logo.png"
+        src={logoSrc}
         alt={logo.alt || `${name} logo`}
+        onError={() => setLogoError(true)}
         className={`w-auto shrink-0 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105 ${
           compact ? 'h-10 sm:h-11' : 'h-11 sm:h-12'
         } ${onDark ? 'bg-[#FAF7F3] p-1' : ''}`}

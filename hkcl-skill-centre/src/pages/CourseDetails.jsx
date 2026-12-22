@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, ChevronRight, MessageCircle, Phone } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
@@ -11,7 +12,8 @@ import {
   StaggerItem,
   OverlapSection,
 } from '../components/MotionReveal.jsx';
-import { getCourseBySlug, getRelatedCourses } from '../data/courses.js';
+import { getRelatedCourses } from '../data/courses.js';
+import { fetchPublishedCourseBySlug } from '../services/courseService.js';
 import { getEnquiryProps, getTelHref } from '../utils/contact.js';
 import {
   getCategoryLabel,
@@ -46,13 +48,89 @@ function CourseNotFound() {
   );
 }
 
+function CourseLoadError({ message, onRetry }) {
+  return (
+    <>
+      <Seo title="Unable to load course" path="/courses" noindex />
+      <Container className="py-20 text-center sm:py-28">
+        <ScrollReveal>
+          <h1 className="text-3xl font-semibold text-[#252E30] sm:text-4xl">Unable to load course</h1>
+          <p role="alert" className="mx-auto mt-4 max-w-md text-[#526063]">
+            {message || 'The course catalog service is temporarily unavailable. Please try again shortly.'}
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Button variant="primary" onClick={onRetry}>Retry</Button>
+            <Button to="/courses" variant="secondary">View all courses</Button>
+            <Button to="/contact" variant="secondary">Contact the centre</Button>
+          </div>
+        </ScrollReveal>
+      </Container>
+    </>
+  );
+}
+
 export default function CourseDetails() {
   const { slug } = useParams();
-  const course = getCourseBySlug(slug);
-
-  if (!course) return <CourseNotFound />;
-
   const { openEnquiry } = useEnquiryModal();
+  const [course, setCourse] = useState(null);
+  const [loadStatus, setLoadStatus] = useState('loading');
+  const [loadError, setLoadError] = useState('');
+
+  const loadCourse = useCallback(async () => {
+    setLoadStatus('loading');
+    setLoadError('');
+    setCourse(null);
+    const result = await fetchPublishedCourseBySlug(slug);
+    if (result?.status === 'ok' && result.course) {
+      setCourse(result.course);
+      setLoadStatus('ok');
+    } else if (result?.status === 'not_found') {
+      setCourse(null);
+      setLoadStatus('not_found');
+    } else {
+      setCourse(null);
+      setLoadError(result?.error || 'Unable to load course details right now.');
+      setLoadStatus('error');
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoadStatus('loading');
+      setLoadError('');
+      setCourse(null);
+      const result = await fetchPublishedCourseBySlug(slug);
+      if (cancelled) return;
+      if (result?.status === 'ok' && result.course) {
+        setCourse(result.course);
+        setLoadStatus('ok');
+      } else if (result?.status === 'not_found') {
+        setCourse(null);
+        setLoadStatus('not_found');
+      } else {
+        setCourse(null);
+        setLoadError(result?.error || 'Unable to load course details right now.');
+        setLoadStatus('error');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (loadStatus === 'loading') {
+    return (
+      <Container className="py-20 text-center sm:py-28">
+        <p role="status" className="text-sm font-medium text-[#526063]">
+          Loading course details…
+        </p>
+      </Container>
+    );
+  }
+  if (loadStatus === 'error') return <CourseLoadError message={loadError} onRetry={loadCourse} />;
+  if (loadStatus === 'not_found' || !course) return <CourseNotFound />;
+
   const enquiry = getEnquiryProps(course);
   const tel = getTelHref();
   const related = getRelatedCourses(course);
