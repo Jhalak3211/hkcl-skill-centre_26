@@ -15,7 +15,7 @@ import { isDbConnected } from '../config/db.js';
 const PAYMENT_MODES = ['cash', 'upi', 'other'];
 const VALID_STATUS_FILTERS = ['all', 'active', 'expiring', 'expired', 'revoked'];
 const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
-const DAILY_DEMO_LIMIT = 3;
+const DAILY_DEMO_LIMIT = 1;
 const STUDENT_COOKIE = 'hkcl_student_token';
 const DEMO_COOKIE = 'hkcl_demo_vid';
 const isProduction = process.env.NODE_ENV === 'production';
@@ -275,7 +275,7 @@ export async function consumeDemo(req, res) {
         remaining: 0,
         limit: DAILY_DEMO_LIMIT,
         date,
-        message: 'Daily free demo limit reached (3 of 3 used). Log in with your HKCL Student ID to continue.',
+        message: `Daily free demo limit reached (${DAILY_DEMO_LIMIT} of ${DAILY_DEMO_LIMIT} used). Log in with your HKCL Student ID to continue.`,
       });
     }
 
