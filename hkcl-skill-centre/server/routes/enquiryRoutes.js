@@ -1,13 +1,21 @@
 import { Router } from 'express';
-import { createEnquiry, listEnquiries } from '../controllers/enquiryController.js';
-import { requireStaffAuth } from '../middleware/auth.js';
+import { rateLimit } from 'express-rate-limit';
+import { createEnquiry } from '../controllers/enquiryController.js';
 
 const router = Router();
 
-// Public enquiry submission
-router.post('/', createEnquiry);
+export const enquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: Number(process.env.ENQUIRY_RATE_LIMIT_MAX) || 8,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many enquiries submitted. Please try again later.',
+  },
+});
 
-// Protected staff enquiry listing
-router.get('/', requireStaffAuth, listEnquiries);
+// Public enquiry submission (per-IP rate limited)
+router.post('/', enquiryLimiter, createEnquiry);
 
 export default router;

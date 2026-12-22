@@ -68,10 +68,19 @@ const enquirySchema = new mongoose.Schema(
       enum: ['new', 'contacted', 'enrolled', 'closed'],
       default: 'new',
     },
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+      default: '',
+    },
   },
   {
     timestamps: true,
   }
 );
+
+enquirySchema.index({ createdAt: -1 });
+enquirySchema.index({ status: 1, createdAt: -1 });
 
 export default mongoose.model('Enquiry', enquirySchema);

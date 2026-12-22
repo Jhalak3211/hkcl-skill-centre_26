@@ -1,22 +1,24 @@
 {
-  "name": "hkcl-portal-backend",
+  "name": "hkcl-skill-centre-backend",
   "version": "1.0.0",
-  "description": "Express + MongoDB + Razorpay Backend for HKCL Skill Centre Admission Portal",
+  "description": "Express + MongoDB Enquiry Backend for HKCL Skill Centre",
   "main": "server.js",
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node test.js"
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:courses": "node scripts/seedCourses.js",
+    "seed:gallery": "node scripts/seedGallery.js",
+    "seed:defaults": "node scripts/seedDefaults.js",
+    "seed:typing": "node scripts/seedTyping.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "hkcl-skill-centre": "file:..",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.5",
-    "razorpay": "^2.9.5",
-    "resend": "^6.34.1"
+    "express-rate-limit": "^8.7.6",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6"
   }
 }

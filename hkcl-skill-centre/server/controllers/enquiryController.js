@@ -1,7 +1,7 @@
 import Enquiry from '../models/Enquiry.js';
 import { isDbConnected } from '../config/db.js';
 
-// In-memory fallback store when MongoDB is unavailable locally
+// Temporary in-memory store ONLY for local development when MongoDB is offline
 export const memoryEnquiries = [];
 
 function normalizePhone(raw = '') {
@@ -17,9 +17,19 @@ function normalizePhone(raw = '') {
 /**
  * POST /api/enquiries
  * Public endpoint to submit a student/lead enquiry.
+ * In production, fails honestly with HTTP 503 if MongoDB is unavailable.
  */
 export async function createEnquiry(req, res) {
   try {
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    if (isProduction && !isDbConnected) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database service is temporarily unavailable. Please call or message the centre directly.',
+      });
+    }
+
     const {
       name,
       phone,
@@ -63,19 +73,6 @@ export async function createEnquiry(req, res) {
 
     // Prevent rapid duplicate submissions (same phone + course within 2 minutes)
     const twoMinutesAgo = Date.now() - 2 * 60 * 1000;
-    const recentInMemory = memoryEnquiries.find(
-      (item) =>
-        item.phone === cleanPhone &&
-        item.course === cleanCourse &&
-        new Date(item.createdAt).getTime() > twoMinutesAgo
-    );
-
-    if (recentInMemory) {
-      return res.status(429).json({
-        success: false,
-        message: 'Your enquiry was already received just now. Our team will contact you shortly.',
-      });
-    }
 
     if (isDbConnected) {
       const recentInDb = await Enquiry.findOne({
@@ -85,6 +82,20 @@ export async function createEnquiry(req, res) {
       }).lean();
 
       if (recentInDb) {
+        return res.status(429).json({
+          success: false,
+          message: 'Your enquiry was already received just now. Our team will contact you shortly.',
+        });
+      }
+    } else {
+      const recentInMemory = memoryEnquiries.find(
+        (item) =>
+          item.phone === cleanPhone &&
+          item.course === cleanCourse &&
+          new Date(item.createdAt).getTime() > twoMinutesAgo
+      );
+
+      if (recentInMemory) {
         return res.status(429).json({
           success: false,
           message: 'Your enquiry was already received just now. Our team will contact you shortly.',
@@ -133,39 +144,10 @@ export async function createEnquiry(req, res) {
       },
     });
   } catch (error) {
-    console.error('[EnquiryController] Error creating enquiry:', error);
+    console.error('[EnquiryController] Error creating enquiry:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Unable to save your enquiry right now. Please try again or call the centre.',
-    });
-  }
-}
-
-/**
- * GET /api/enquiries (and /api/staff/enquiries)
- * Staff-only endpoint to list submitted enquiries.
- */
-export async function listEnquiries(req, res) {
-  try {
-    let enquiries = [...memoryEnquiries];
-
-    if (isDbConnected) {
-      enquiries = await Enquiry.find({})
-        .sort({ createdAt: -1 })
-        .limit(200)
-        .lean();
-    }
-
-    return res.status(200).json({
-      success: true,
-      count: enquiries.length,
-      enquiries,
-    });
-  } catch (error) {
-    console.error('[EnquiryController] Error listing enquiries:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Unable to fetch enquiries.',
     });
   }
 }
