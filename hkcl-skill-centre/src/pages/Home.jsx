@@ -217,7 +217,7 @@ export default function Home() {
 
   useEffect(() => {
     let cancelled = false;
-    apiRequest('/pages/home')
+    apiRequest('/pages/home', { cache: 'no-store' })
       .then((res) => {
         if (!cancelled && res?.success && res.content) {
           setCmsHome(res.content);
@@ -264,10 +264,6 @@ export default function Home() {
       ? cmsHome.headlineLine2
       : t('Typing Skills—Not Just Certificates', 'Typing Skills Seekhein'),
   ];
-  const heroEyebrow =
-    useCms && cmsHome.eyebrow
-      ? cmsHome.eyebrow
-      : t('HKCL Skill Centre · Barnala Road, Sirsa', 'HKCL Skill Centre · Barnala Road, Sirsa');
   const heroSubheadline =
     useCms && cmsHome.subheadline
       ? cmsHome.subheadline
@@ -403,7 +399,7 @@ export default function Home() {
                   };
 
                   return (
-                    <span key={`${idx}-${line}`} className="block overflow-hidden pb-1.5">
+                    <span key={idx} className="block overflow-hidden pb-1.5">
                       <motion.span
                         className="block"
                         initial={animateFull ? { y: '105%', opacity: 0 } : false}

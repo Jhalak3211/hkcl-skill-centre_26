@@ -6,7 +6,6 @@ import { useAdminAuth } from '../../context/AdminAuthContext.jsx';
 import { apiRequest } from '../../services/api.js';
 
 const EMPTY_HOME = {
-  eyebrow: '',
   headlineLine1: '',
   headlineLine2: '',
   highlightPhrase: '',
@@ -30,7 +29,6 @@ function fromApi(slug, content) {
   if (slug === 'home') {
     const c = content || {};
     return {
-      eyebrow: c.eyebrow || '',
       headlineLine1: c.headlineLine1 || '',
       headlineLine2: c.headlineLine2 || '',
       highlightPhrase: c.highlightPhrase || '',
@@ -98,7 +96,6 @@ export default function AdminPages() {
     const content =
       activeTab === 'home'
         ? {
-            eyebrow: form.eyebrow.trim(),
             headlineLine1: form.headlineLine1.trim(),
             headlineLine2: form.headlineLine2.trim(),
             highlightPhrase: form.highlightPhrase.trim(),
@@ -206,10 +203,6 @@ export default function AdminPages() {
           <form onSubmit={handleSave} className="space-y-5 rounded-2xl border border-[#252E30]/12 bg-white p-5 sm:p-6">
             {activeTab === 'home' ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#252E30]">Hero Eyebrow</label>
-                  <input value={form.eyebrow} onChange={(e) => setForm((p) => ({ ...p, eyebrow: e.target.value }))} placeholder="HKCL Skill Centre · Barnala Road, Sirsa" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
-                </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#252E30]">Headline Line 1</label>
                   <input value={form.headlineLine1} onChange={(e) => setForm((p) => ({ ...p, headlineLine1: e.target.value }))} placeholder="Build Job-Ready Computer &" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />

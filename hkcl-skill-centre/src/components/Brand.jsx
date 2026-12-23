@@ -40,7 +40,7 @@ export default function Brand({ onDark = false, compact = false }) {
         } ${onDark ? 'bg-[#FAF7F3] p-1' : ''}`}
       />
 
-      <span className="flex min-w-0 flex-col justify-center">
+      <span className="flex min-w-0 flex-col justify-center leading-tight">
         <span
           className={`truncate font-display text-base font-semibold tracking-tight sm:text-lg ${
             onDark ? 'text-[#FAF7F3]' : 'text-[#252E30]'
@@ -49,7 +49,14 @@ export default function Brand({ onDark = false, compact = false }) {
           {name}
         </span>
         <span
-          className={`truncate text-xs font-medium ${
+          className={`truncate text-[11px] font-medium ${
+            onDark ? 'text-[#F4E9DF]/90' : 'text-[#236B79]'
+          }`}
+        >
+          HKCL Authorized Learning Center
+        </span>
+        <span
+          className={`truncate text-[11px] font-medium ${
             onDark ? 'text-[#F4E9DF]/80' : 'text-[#526063]'
           }`}
         >
