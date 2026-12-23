@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,14 +14,17 @@ import {
   MessageSquare,
   Settings,
   ShieldCheck,
+  Star,
   Users,
   X,
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext.jsx';
+import { apiRequest } from '../../services/api.js';
 
 const baseNavItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/enquiries', label: 'Enquiries', icon: MessageSquare, end: false },
+  { to: '/admin/reviews', label: 'Reviews', icon: Star, end: false },
   { to: '/admin/courses', label: 'Courses', icon: BookOpen, end: false },
   { to: '/admin/typing', label: 'Typing Lab', icon: Keyboard, end: false },
   { to: '/admin/gallery', label: 'Gallery', icon: ImageIcon, end: false },
@@ -32,9 +35,29 @@ const baseNavItems = [
 ];
 
 export default function AdminLayout({ title = 'Dashboard', children }) {
-  const { admin, logout } = useAdminAuth();
+  const { admin, token, logout } = useAdminAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [pendingReviewsCount, setPendingReviewsCount] = useState(0);
+
+  useEffect(() => {
+    if (!token) return undefined;
+    let cancelled = false;
+    apiRequest('/admin/reviews?filter=pending', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!cancelled && res?.counts) {
+          setPendingReviewsCount(Number(res.counts.pending) || 0);
+        }
+      })
+      .catch(() => {
+        // Non-blocking badge fetch
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const navItems =
     admin?.role === 'super_admin'
@@ -109,7 +132,12 @@ export default function AdminLayout({ title = 'Dashboard', children }) {
                 className={linkClass}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.to === '/admin/reviews' && pendingReviewsCount > 0 && (
+                  <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#252E30]">
+                    {pendingReviewsCount}
+                  </span>
+                )}
               </NavLink>
             );
           })}

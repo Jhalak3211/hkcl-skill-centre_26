@@ -19,6 +19,7 @@ import siteSettingsRoutes from './routes/siteSettingsRoutes.js';
 import pageContentRoutes from './routes/pageContentRoutes.js';
 import galleryRoutes from './routes/galleryRoutes.js';
 import typingRoutes from './routes/typingRoutes.js';
+import { reviewRoutes, adminReviewRoutes } from './routes/reviews.js';
 import adminAuthRoutes from './routes/adminAuthRoutes.js';
 import adminAccountRoutes from './routes/adminAccountRoutes.js';
 import adminUserRoutes from './routes/adminUserRoutes.js';
@@ -84,6 +85,7 @@ app.use('/api/settings', siteSettingsRoutes);
 app.use('/api/pages', pageContentRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/typing', typingRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // Admin Auth & Account Routes
 app.use('/api/admin/auth', adminAuthRoutes);
@@ -97,6 +99,7 @@ app.use('/api/admin/settings', adminSiteSettingsRoutes);
 app.use('/api/admin/pages', adminPageContentRoutes);
 app.use('/api/admin/gallery', adminGalleryRoutes);
 app.use('/api/admin/typing', adminTypingRoutes);
+app.use('/api/admin/reviews', adminReviewRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

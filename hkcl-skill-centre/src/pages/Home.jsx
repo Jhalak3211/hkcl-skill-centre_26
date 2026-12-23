@@ -18,6 +18,7 @@ import Container from '../components/Container.jsx';
 import Button from '../components/Button.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import FaqList from '../components/FaqList.jsx';
+import StudentReviews from '../components/StudentReviews.jsx';
 import GoogleReviews from '../components/GoogleReviews.jsx';
 import SocialSection from '../components/SocialSection.jsx';
 import {
@@ -325,7 +326,7 @@ export default function Home() {
           className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-br from-[#0b4d5a]/85 via-[#0f6472]/75 to-[#0b4d5a]/90"
         />
 
-        {/* Layered organic background shapes, dot grid & warm amber glow */}
+        {/* Layered organic background shapes & dot grid */}
         <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden" aria-hidden="true">
           <div
             className="absolute inset-0 opacity-[0.06]"
@@ -342,13 +343,6 @@ export default function Home() {
             animate={{ opacity: 1, scale: 1, x: 0 }}
             transition={{ duration: 1.3, delay: 0.2, ease: editorialEase }}
             className="absolute -top-24 -left-24 h-[26rem] w-[26rem] rounded-full bg-[#31869B]/35 blur-[85px]"
-          />
-          <div className="absolute right-[6%] top-1/2 h-[22rem] w-[22rem] -translate-y-1/2 rounded-full bg-amber-400/15 blur-3xl sm:h-[26rem] sm:w-[26rem]" />
-          <motion.div
-            initial={animateFull ? { opacity: 0, scale: 0.84, y: 32 } : false}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1.35, delay: 0.35, ease: editorialEase }}
-            className="absolute -right-20 -bottom-24 h-[30rem] w-[30rem] rounded-full bg-[#D1B8AB]/45 blur-[100px]"
           />
           <motion.div
             initial={animateFull ? { opacity: 0, scale: 0.88 } : false}
@@ -702,7 +696,10 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* ── GOOGLE REVIEWS ───────────────────────────────────────────────── */}
+      {/* ── STUDENT REVIEWS (Admin-Selected Top 3) ───────────────────────── */}
+      <StudentReviews />
+
+      {/* ── GOOGLE REVIEWS (SociableKIT Live Widget) ─────────────────────── */}
       <GoogleReviews />
 
       {/* ── STAY CONNECTED (Peach Asymmetrical Band) ──────────────────────── */}

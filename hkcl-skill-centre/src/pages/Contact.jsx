@@ -5,6 +5,7 @@ import Button from '../components/Button.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import ContactMethods from '../components/ContactMethods.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
+import FeedbackForm from '../components/FeedbackForm.jsx';
 import { ContactMobileIllustration } from '../components/EditorialIllustrations.jsx';
 import { ScrollReveal, OverlapSection } from '../components/MotionReveal.jsx';
 import { siteConfig } from '../data/siteConfig.js';
@@ -65,30 +66,30 @@ export default function Contact() {
       </section>
 
       <OverlapSection surface="light">
-        <Container className="pt-10 pb-14 sm:pt-14 sm:pb-16">
+        <Container className="pt-10 pb-24 sm:pt-14 sm:pb-24">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
             {/* Left Column: Direct Contact Info & Online Enquiry Form */}
             <div className="space-y-8">
-              <section aria-labelledby="details-title">
+              <section id="details" aria-labelledby="details-title" className="scroll-mt-28">
                 <ScrollReveal>
-                  <h2 id="details-title" className="mb-4 text-xl font-semibold text-[#252E30]">
+                  <h2 id="details-title" className="mb-4 scroll-mt-28 text-xl font-semibold text-[#252E30]">
                     Get in Touch Directly
                   </h2>
                 </ScrollReveal>
                 <ContactMethods />
               </section>
 
-              <ScrollReveal delay={0.12}>
+              <ScrollReveal delay={0.12} className="scroll-mt-28">
                 <EnquiryForm />
               </ScrollReveal>
             </div>
 
             {/* Right Column: Tips & Student Portal */}
-            <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
               <ScrollReveal delay={0.1}>
                 <section
                   aria-labelledby="tips-title"
-                  className="editorial-cream-panel rounded-3xl p-6 sm:p-7"
+                  className="editorial-cream-panel scroll-mt-28 rounded-3xl p-6 sm:p-7"
                 >
                   <h2 id="tips-title" className="text-xl font-semibold text-[#252E30]">
                     When you get in touch
@@ -112,9 +113,16 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Closing CTA */}
-          <ScrollReveal className="band-teal-peach mt-14 rounded-[2.25rem] p-4 sm:p-6 lg:p-8">
-            <div className="flex flex-col justify-between gap-4 rounded-[1.75rem] border border-[#252E30]/15 bg-[#FAF7F3] p-6 sm:flex-row sm:items-center sm:p-8">
+          {/* Student Feedback Section */}
+          <section id="feedback" aria-label="Student feedback" className="mt-14 scroll-mt-28">
+            <div className="mx-auto max-w-3xl">
+              <FeedbackForm />
+            </div>
+          </section>
+
+          {/* Closing CTA — warm cream surface to alternate against the dark teal footer band */}
+          <ScrollReveal className="editorial-cream-panel mt-14 rounded-[2.25rem] p-4 sm:p-6 lg:p-8">
+            <div className="flex flex-col justify-between gap-4 rounded-[1.75rem] border border-[#252E30]/12 bg-white p-6 sm:flex-row sm:items-center sm:p-8">
               <div>
                 <h2 className="text-xl font-semibold text-[#252E30]">
                   Not sure which programme fits best?

@@ -27,6 +27,7 @@ import RouteErrorBoundary from './components/RouteErrorBoundary.jsx';
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin.jsx'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
 const AdminEnquiries = lazy(() => import('./pages/admin/AdminEnquiries.jsx'));
+const AdminReviews = lazy(() => import('./pages/admin/AdminReviews.jsx'));
 const AdminCourses = lazy(() => import('./pages/admin/AdminCourses.jsx'));
 const AdminTyping = lazy(() => import('./pages/admin/AdminTyping.jsx'));
 const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements.jsx'));
@@ -71,6 +72,14 @@ export default function App() {
                 element={
                   <ProtectedAdminRoute>
                     <AdminEnquiries />
+                  </ProtectedAdminRoute>
+                }
+              />
+              <Route
+                path="/admin/reviews"
+                element={
+                  <ProtectedAdminRoute>
+                    <AdminReviews />
                   </ProtectedAdminRoute>
                 }
               />
