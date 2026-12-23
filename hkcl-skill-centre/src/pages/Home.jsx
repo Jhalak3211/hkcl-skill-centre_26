@@ -292,7 +292,7 @@ export default function Home() {
         {/* ── HERO SECTION (Sticky on lg+, ~100svh) ─────────────────────── */}
         <section
           aria-labelledby="hero-title"
-          className="on-dark hero-teal-peach relative z-10 overflow-x-clip overflow-y-hidden pt-12 pb-24 sm:pt-16 sm:pb-28 lg:sticky lg:top-[76px] lg:flex lg:min-h-[calc(100svh-76px)] lg:items-center lg:py-20"
+          className="on-dark relative z-10 overflow-x-clip overflow-y-hidden bg-[#141A1C] pt-12 pb-24 sm:pt-16 sm:pb-28 lg:sticky lg:top-[76px] lg:flex lg:min-h-[calc(100svh-76px)] lg:items-center lg:py-20"
         >
         {/* Accessible background video layer (hidden on reduced-motion or load error) */}
         {!heroVideoFailed && (
@@ -316,13 +316,13 @@ export default function Home() {
           </div>
         )}
 
-        {/* Translucent dark-teal scrim for crisp text readability */}
+        {/* Neutral dark charcoal scrim for natural video colors & crisp readability */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-br from-[#0b4d5a]/85 via-[#0f6472]/75 to-[#0b4d5a]/90"
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#141A1C]/85 via-[#141A1C]/55 to-[#141A1C]/25"
         />
 
-        {/* Layered organic background shapes & dot grid */}
+        {/* Subtle dot grid & decorative ring */}
         <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden" aria-hidden="true">
           <div
             className="absolute inset-0 opacity-[0.06]"
@@ -335,14 +335,8 @@ export default function Home() {
             }}
           />
           <motion.div
-            initial={animateFull ? { opacity: 0, scale: 0.86, x: -32 } : false}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 1.3, delay: 0.2, ease: editorialEase }}
-            className="absolute -top-24 -left-24 h-[26rem] w-[26rem] rounded-full bg-[#31869B]/35 blur-[85px]"
-          />
-          <motion.div
             initial={animateFull ? { opacity: 0, scale: 0.88 } : false}
-            animate={{ opacity: 0.18, scale: 1 }}
+            animate={{ opacity: 0.14, scale: 1 }}
             transition={{ duration: 1.15, delay: 0.45, ease: editorialEase }}
             className="absolute top-12 right-[12%] h-64 w-64 rounded-full border border-[#F4E9DF]/40"
           />
