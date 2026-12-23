@@ -210,7 +210,7 @@ export default function Home() {
   const shouldReduceMotion = useReducedMotion();
   const animateFull = !hasPlayedHomeEntrance && !shouldReduceMotion;
   const { openEnquiry } = useEnquiryModal();
-  const { language, t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [cmsHome, setCmsHome] = useState(null);
   const [cmsMedia, setCmsMedia] = useState({ heroVideoUrl: '', heroPosterUrl: '' });
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
@@ -242,7 +242,7 @@ export default function Home() {
     };
   }, []);
 
-  const useCms = language === 'en' && cmsHome;
+  const useCms = lang === 'en' && Boolean(cmsHome);
   const activePrimaryCta =
     useCms && cmsHome.primaryCtaLabel
       ? cmsHome.primaryCtaLabel

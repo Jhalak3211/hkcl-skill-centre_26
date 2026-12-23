@@ -54,6 +54,7 @@ export async function getPublicPage(req, res) {
     }
 
     const doc = await PageContent.findOne({ slug }).lean();
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     return res.status(200).json({
       success: true,
       slug,
@@ -81,6 +82,7 @@ export async function getAdminPage(req, res) {
     }
 
     const doc = await PageContent.findOne({ slug }).lean();
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     return res.status(200).json({
       success: true,
       slug,

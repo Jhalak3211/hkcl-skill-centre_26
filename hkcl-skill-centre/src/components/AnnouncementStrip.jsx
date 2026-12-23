@@ -27,7 +27,7 @@ export default function AnnouncementStrip() {
   const [dismissedId, setDismissedId] = useState(null);
   const [primary, setPrimary] = useState(null);
   const { openEnquiry } = useEnquiryModal();
-  const { language, t } = useLanguage();
+  const { lang, t } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function AnnouncementStrip() {
   const dismissed = dismissedId === idKey || isAnnouncementDismissed(idKey);
 
   const displayText =
-    language === 'hinglish' && primary.textHinglish ? primary.textHinglish : primary.text;
+    lang === 'hi-en' && primary.textHinglish ? primary.textHinglish : primary.text;
   const ctaLabel = primary.ctaLabel || t('Enquire', 'Enquiry');
   const ctaLink = (primary.ctaLink || '').trim();
   const isInternalLink = ctaLink.startsWith('/') && !ctaLink.startsWith('//');
