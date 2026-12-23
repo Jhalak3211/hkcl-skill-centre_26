@@ -20,6 +20,7 @@ function sanitizePublicSettings(doc) {
     contact: doc.contact || {},
     social: doc.social || {},
     seo: doc.seo || {},
+    brand: doc.brand || {},
     logoUrl: doc.logoUrl || '',
     heroVideoUrl: doc.heroVideoUrl || '',
     heroPosterUrl: doc.heroPosterUrl || '',
@@ -90,6 +91,15 @@ export function pickSiteSettingsPayload(body = {}) {
       siteUrl: rawSiteUrl,
       tagline: typeof seo.tagline === 'string' ? seo.tagline.trim().slice(0, 140) : '',
       description: typeof seo.description === 'string' ? seo.description.trim().slice(0, 320) : '',
+    };
+  }
+
+  if (body.brand && typeof body.brand === 'object') {
+    const b = body.brand;
+    data.brand = {
+      name: typeof b.name === 'string' ? b.name.trim().slice(0, 80) : '',
+      subtitle: typeof b.subtitle === 'string' ? b.subtitle.trim().slice(0, 100) : '',
+      location: typeof b.location === 'string' ? b.location.trim().slice(0, 80) : '',
     };
   }
 

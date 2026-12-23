@@ -30,12 +30,18 @@ const EMPTY_SETTINGS = {
     tagline: '',
     description: '',
   },
+  brand: {
+    name: '',
+    subtitle: '',
+    location: '',
+  },
 };
 
 function fromApi(settings) {
   const c = settings?.contact || {};
   const s = settings?.social || {};
   const seo = settings?.seo || {};
+  const b = settings?.brand || {};
   return {
     contact: {
       phoneDisplay: c.phoneDisplay || '',
@@ -59,6 +65,11 @@ function fromApi(settings) {
       siteUrl: seo.siteUrl || '',
       tagline: seo.tagline || '',
       description: seo.description || '',
+    },
+    brand: {
+      name: b.name || '',
+      subtitle: b.subtitle || '',
+      location: b.location || '',
     },
   };
 }
@@ -192,6 +203,11 @@ export default function AdminSettings() {
       },
       social: { ...form.social },
       seo: { ...form.seo },
+      brand: {
+        name: form.brand.name.trim(),
+        subtitle: form.brand.subtitle.trim(),
+        location: form.brand.location.trim(),
+      },
     };
 
     try {
@@ -232,6 +248,48 @@ export default function AdminSettings() {
           </div>
         ) : (
           <form onSubmit={handleSave} className="space-y-6">
+            {/* Header & Footer Brand Text */}
+            <section className="rounded-2xl border border-[#252E30]/12 bg-white p-5 sm:p-6">
+              <h2 className="font-display text-base font-semibold text-[#252E30]">
+                Header &amp; Footer Brand Text
+              </h2>
+              <p className="mt-1 text-xs text-[#526063]">
+                Customize the 3 lines shown next to your logo in the navbar and footer. Leave blank to keep default text.
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#252E30]">Brand Title (Line 1)</label>
+                  <input
+                    maxLength={80}
+                    value={form.brand.name}
+                    onChange={(e) => updateSection('brand', 'name', e.target.value)}
+                    placeholder="HKCL Skill Centre"
+                    className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#252E30]">Subtitle (Line 2)</label>
+                  <input
+                    maxLength={100}
+                    value={form.brand.subtitle}
+                    onChange={(e) => updateSection('brand', 'subtitle', e.target.value)}
+                    placeholder="HKCL Authorized Learning Center"
+                    className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#252E30]">Location (Line 3)</label>
+                  <input
+                    maxLength={80}
+                    value={form.brand.location}
+                    onChange={(e) => updateSection('brand', 'location', e.target.value)}
+                    placeholder="Sirsa, Haryana"
+                    className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm"
+                  />
+                </div>
+              </div>
+            </section>
+
             {/* Brand & Hero Media Section */}
             <section className="rounded-2xl border border-[#252E30]/12 bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-2">

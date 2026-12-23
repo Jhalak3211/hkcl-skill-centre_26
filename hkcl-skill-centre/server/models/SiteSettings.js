@@ -31,6 +31,11 @@ const siteSettingsSchema = new mongoose.Schema(
       tagline: { type: String, trim: true, maxlength: 140, default: '' },
       description: { type: String, trim: true, maxlength: 320, default: '' },
     },
+    brand: {
+      name: { type: String, trim: true, maxlength: 80, default: '' },
+      subtitle: { type: String, trim: true, maxlength: 100, default: '' },
+      location: { type: String, trim: true, maxlength: 80, default: '' },
+    },
     logoUrl: { type: String, trim: true, maxlength: 500, default: '' },
     logoPublicId: { type: String, trim: true, maxlength: 200, default: '' },
     heroVideoUrl: { type: String, trim: true, maxlength: 500, default: '' },

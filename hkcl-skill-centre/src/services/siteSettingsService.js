@@ -8,6 +8,7 @@ function mergeWithFallback(dbSettings) {
   const c = dbSettings?.contact || {};
   const s = dbSettings?.social || {};
   const seo = dbSettings?.seo || {};
+  const b = dbSettings?.brand || {};
 
   return {
     contact: {
@@ -35,6 +36,11 @@ function mergeWithFallback(dbSettings) {
       siteUrl: seo.siteUrl || siteConfig.siteUrl,
       tagline: seo.tagline || siteConfig.tagline,
       description: seo.description || siteConfig.description,
+    },
+    brand: {
+      name: b.name || siteConfig.name,
+      subtitle: b.subtitle || 'HKCL Authorized Learning Center',
+      location: b.location || siteConfig.locationName,
     },
     logoUrl: dbSettings?.logoUrl || '',
     heroVideoUrl: dbSettings?.heroVideoUrl || '',
