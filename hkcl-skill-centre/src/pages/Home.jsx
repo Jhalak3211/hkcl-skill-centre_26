@@ -276,6 +276,21 @@ export default function Home() {
       ? cmsHome.trustChips.map((label) => ({ en: label, hi: label }))
       : trustChips;
 
+  const displayTracks = featuredTracks.map((fallback, idx) => {
+    const saved =
+      useCms && Array.isArray(cmsHome.featuredTracks) ? cmsHome.featuredTracks[idx] : null;
+    if (!saved) return fallback;
+    return {
+      ...fallback,
+      variant: saved.variant || fallback.variant,
+      title: saved.title || fallback.title,
+      text: saved.text || fallback.text,
+      cta: saved.cta || fallback.cta,
+      to: saved.to || fallback.to,
+      points: Array.isArray(saved.points) && saved.points.length > 0 ? saved.points : fallback.points,
+    };
+  });
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       hasPlayedHomeEntrance = true;
@@ -449,24 +464,24 @@ export default function Home() {
                 </motion.div>
               </div>
 
-              {tel && (
-                <motion.p
+              {displayTrustChips.length > 0 && (
+                <motion.ul
                   initial={animateFull ? { opacity: 0, y: 12 } : false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 2.05, ease: editorialEase }}
-                  className="mt-6 flex items-center gap-2 text-sm text-[#F4E9DF]/90"
+                  aria-label="Key highlights"
+                  className="mt-6 flex flex-wrap items-center gap-2.5"
                 >
-                  <Phone className="h-4 w-4 text-[#D1B8AB]" aria-hidden="true" />
-                  <span>
-                    Prefer to talk?{' '}
-                    <a
-                      href={tel}
-                      className="font-semibold text-[#FAF7F3] underline underline-offset-4 hover:text-[#F4E9DF]"
+                  {displayTrustChips.slice(0, 3).map((chip, idx) => (
+                    <li
+                      key={`${idx}-${chip.en}`}
+                      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-[#FAF7F3] backdrop-blur-xs"
                     >
-                      {siteConfig.contact.phoneDisplay}
-                    </a>
-                  </span>
-                </motion.p>
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" aria-hidden="true" />
+                      <span>{t(chip.en, chip.hi)}</span>
+                    </li>
+                  ))}
+                </motion.ul>
               )}
             </div>
         </Container>
@@ -593,8 +608,8 @@ export default function Home() {
             </ScrollReveal>
 
             <StaggerReveal staggerDelay={0.12} className="mt-10 grid gap-6 md:grid-cols-3">
-              {featuredTracks.map((track) => (
-                <StaggerItem key={track.title} className="h-full">
+              {displayTracks.map((track, idx) => (
+                <StaggerItem key={`${track.variant}-${idx}`} className="h-full">
                   <HomeTrackFlipCard track={track} />
                 </StaggerItem>
               ))}

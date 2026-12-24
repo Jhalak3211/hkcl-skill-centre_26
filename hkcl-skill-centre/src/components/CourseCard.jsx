@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import CourseIllustration from './CourseIllustration.jsx';
@@ -5,37 +6,49 @@ import { useEnquiryModal } from '../context/EnquiryContext.jsx';
 import { getDurationText, getFeeText, getFeeUnit } from '../utils/format.js';
 
 /**
- * Clean, static, illustration-led Course Card.
- * - Top: unified animated SVG illustration
- * - Body: official course title, 1-2 line description, verified duration & fee, View Details link
- * - No 3D flips, no photographs, no unnecessary badges.
+ * Dynamic Course Card driven by MongoDB course record.
+ * - Top: optional admin-uploaded imageUrl thumbnail, otherwise unified animated SVG illustration
+ * - Body: course title, summary, duration & fee, dynamic CTA label
  */
 export default function CourseCard({
   course,
   headingLevel: H = 'h3',
 }) {
   const { openEnquiry } = useEnquiryModal();
+  const [imgError, setImgError] = useState(false);
   const headingId = `course-${course.slug}`;
   const duration = getDurationText(course);
   const fee = getFeeText(course);
   const feeUnit = getFeeUnit(course);
+  const hasImage = Boolean(course.imageUrl && !imgError);
+  const ctaText = course.ctaLabel?.trim() || 'View Details';
 
   return (
     <article
       aria-labelledby={headingId}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#252E30]/16 bg-[#FAF7F3] transition-all duration-300 hover:-translate-y-1 hover:border-[#252E30]/40 hover:bg-white"
     >
-      {/* Unified Animated Illustration */}
+      {/* Dynamic Thumbnail or Unified Animated Illustration */}
       <Link
         to={`/courses/${course.slug}`}
         tabIndex={-1}
         aria-hidden="true"
         className="block w-full overflow-hidden border-b border-[#252E30]/10"
       >
-        <CourseIllustration
-          course={course}
-          className="transition-transform duration-500 group-hover:scale-[1.03]"
-        />
+        {hasImage ? (
+          <img
+            src={course.imageUrl}
+            alt=""
+            loading="lazy"
+            onError={() => setImgError(true)}
+            className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <CourseIllustration
+            course={course}
+            className="transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        )}
       </Link>
 
       {/* Card Body */}
@@ -79,7 +92,7 @@ export default function CourseCard({
             to={`/courses/${course.slug}`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#236B79] transition-colors hover:text-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B]"
           >
-            <span>View Details</span>
+            <span>{ctaText}</span>
             <ArrowRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"

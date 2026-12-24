@@ -5,6 +5,21 @@ import AdminLayout from '../../components/admin/AdminLayout.jsx';
 import { useAdminAuth } from '../../context/AdminAuthContext.jsx';
 import { apiRequest } from '../../services/api.js';
 
+const DEFAULT_TRACK_META = [
+  { variant: 'hs-cit', label: 'Card 1 — HS-CIT' },
+  { variant: 'hcoc', label: 'Card 2 — HCOC' },
+  { variant: 'typing', label: 'Card 3 — Short Courses / Typing Lab' },
+];
+
+const EMPTY_TRACKS = DEFAULT_TRACK_META.map((m) => ({
+  variant: m.variant,
+  title: '',
+  text: '',
+  cta: '',
+  to: '',
+  pointsText: '',
+}));
+
 const EMPTY_HOME = {
   headlineLine1: '',
   headlineLine2: '',
@@ -13,6 +28,7 @@ const EMPTY_HOME = {
   primaryCtaLabel: '',
   secondaryCtaLabel: '',
   trustChipsText: '',
+  featuredTracks: EMPTY_TRACKS,
 };
 
 const EMPTY_ABOUT = {
@@ -28,6 +44,19 @@ const EMPTY_ABOUT = {
 function fromApi(slug, content) {
   if (slug === 'home') {
     const c = content || {};
+    const savedTracks = Array.isArray(c.featuredTracks) ? c.featuredTracks : [];
+    const featuredTracks = DEFAULT_TRACK_META.map((m, idx) => {
+      const t = savedTracks[idx] || {};
+      return {
+        variant: t.variant || m.variant,
+        title: t.title || '',
+        text: t.text || '',
+        cta: t.cta || '',
+        to: t.to || '',
+        pointsText: Array.isArray(t.points) ? t.points.join('\n') : '',
+      };
+    });
+
     return {
       headlineLine1: c.headlineLine1 || '',
       headlineLine2: c.headlineLine2 || '',
@@ -36,6 +65,7 @@ function fromApi(slug, content) {
       primaryCtaLabel: c.primaryCtaLabel || '',
       secondaryCtaLabel: c.secondaryCtaLabel || '',
       trustChipsText: Array.isArray(c.trustChips) ? c.trustChips.join('\n') : '',
+      featuredTracks,
     };
   }
   const c = content || {};
@@ -106,6 +136,17 @@ export default function AdminPages() {
               .split('\n')
               .map((line) => line.trim())
               .filter(Boolean),
+            featuredTracks: (form.featuredTracks || EMPTY_TRACKS).map((t, idx) => ({
+              variant: t.variant || DEFAULT_TRACK_META[idx].variant,
+              title: (t.title || '').trim(),
+              text: (t.text || '').trim(),
+              cta: (t.cta || '').trim(),
+              to: (t.to || '').trim(),
+              points: String(t.pointsText || '')
+                .split('\n')
+                .map((line) => line.trim())
+                .filter(Boolean),
+            })),
           }
         : {
             heroTitle: form.heroTitle.trim(),
@@ -228,8 +269,93 @@ export default function AdminPages() {
                   <input value={form.secondaryCtaLabel} onChange={(e) => setForm((p) => ({ ...p, secondaryCtaLabel: e.target.value }))} placeholder="Start Free Typing Test" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#252E30]">Trust Chips (one per line)</label>
+                  <label className="block text-xs font-semibold text-[#252E30]">Trust Chips (one per line — first 3 shown under Hero buttons)</label>
                   <textarea rows={3} value={form.trustChipsText} onChange={(e) => setForm((p) => ({ ...p, trustChipsText: e.target.value }))} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                </div>
+
+                {/* Homepage Cards (3 Flip Cards) */}
+                <div className="mt-4 space-y-4 border-t border-[#252E30]/10 pt-5 sm:col-span-2">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-[#252E30]">
+                      Homepage Cards (HS-CIT, HCOC &amp; Short Courses)
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[#526063]">
+                      Edit the front and back content of the 3 flipping track cards on the homepage. Leave any field blank to keep its default copy.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 lg:grid-cols-3">
+                    {(form.featuredTracks || EMPTY_TRACKS).map((track, idx) => {
+                      const updateTrack = (field, value) => {
+                        setForm((prev) => {
+                          const nextTracks = (prev.featuredTracks || EMPTY_TRACKS).map((item, i) =>
+                            i === idx ? { ...item, [field]: value } : item
+                          );
+                          return { ...prev, featuredTracks: nextTracks };
+                        });
+                      };
+
+                      return (
+                        <div
+                          key={DEFAULT_TRACK_META[idx].variant}
+                          className="space-y-3 rounded-xl border border-[#252E30]/14 bg-[#FAF7F3]/70 p-4"
+                        >
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[#236B79]">
+                            {DEFAULT_TRACK_META[idx].label}
+                          </p>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#252E30]">Card Title</label>
+                            <input
+                              maxLength={80}
+                              value={track.title}
+                              onChange={(e) => updateTrack('title', e.target.value)}
+                              placeholder={idx === 0 ? 'HS-CIT Programmes' : idx === 1 ? 'HCOC Career Courses' : 'Typing Speed Training'}
+                              className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2.5 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#252E30]">Front Description</label>
+                            <textarea
+                              rows={2}
+                              maxLength={240}
+                              value={track.text}
+                              onChange={(e) => updateTrack('text', e.target.value)}
+                              className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-white p-2 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#252E30]">Back Bullet Points (one per line)</label>
+                            <textarea
+                              rows={4}
+                              value={track.pointsText}
+                              onChange={(e) => updateTrack('pointsText', e.target.value)}
+                              className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-white p-2 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#252E30]">Button Label</label>
+                            <input
+                              maxLength={40}
+                              value={track.cta}
+                              onChange={(e) => updateTrack('cta', e.target.value)}
+                              placeholder={idx === 0 ? 'Explore HS-CIT' : idx === 1 ? 'Browse HCOC' : 'Try Typing Test'}
+                              className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2.5 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#252E30]">Button Link</label>
+                            <input
+                              maxLength={200}
+                              value={track.to}
+                              onChange={(e) => updateTrack('to', e.target.value)}
+                              placeholder={idx === 0 ? '/courses?category=hs-cit' : idx === 1 ? '/courses?category=hcoc' : '/typing-test'}
+                              className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2.5 text-xs"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             ) : (

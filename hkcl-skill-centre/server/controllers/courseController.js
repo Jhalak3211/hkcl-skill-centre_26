@@ -41,6 +41,7 @@ export async function listPublicCourses(req, res) {
       .sort({ displayOrder: 1, name: 1 })
       .lean();
 
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     return res.status(200).json({
       success: true,
       count: courses.length,
@@ -84,6 +85,7 @@ export async function getPublicCourseBySlug(req, res) {
       });
     }
 
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     return res.status(200).json({
       success: true,
       course,

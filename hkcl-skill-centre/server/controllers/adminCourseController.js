@@ -114,6 +114,26 @@ function pickCoursePayload(body = {}, { isCreate = false } = {}) {
   if (Object.prototype.hasOwnProperty.call(body, 'highlights')) {
     data.highlights = normalizeStringArray(body.highlights);
   }
+  if (Object.prototype.hasOwnProperty.call(body, 'imageUrl')) {
+    const rawUrl = typeof body.imageUrl === 'string' ? body.imageUrl.trim().slice(0, 500) : '';
+    if (rawUrl && !/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith('/')) {
+      errors.push('Course image URL must start with http://, https://, or /.');
+    } else {
+      data.imageUrl = rawUrl;
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'ctaLabel')) {
+    data.ctaLabel = typeof body.ctaLabel === 'string' ? body.ctaLabel.trim().slice(0, 60) : '';
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'learningObjectives')) {
+    data.learningObjectives = normalizeStringArray(body.learningObjectives);
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'syllabus')) {
+    data.syllabus = normalizeStringArray(body.syllabus);
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'outcomes')) {
+    data.outcomes = normalizeStringArray(body.outcomes);
+  }
   if (Object.prototype.hasOwnProperty.call(body, 'notes')) {
     data.notes = normalizeNullableString(body.notes);
   }

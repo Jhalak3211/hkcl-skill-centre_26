@@ -23,7 +23,7 @@ export default function WhatsAppButton() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp (opens in new tab)"
-        className="group flex items-center gap-2.5 rounded-full border border-white/25 bg-[#236B79] px-4 py-3 text-sm font-semibold text-[#FAF7F3] shadow-lg shadow-[#252E30]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#252E30] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31869B] focus-visible:ring-offset-2 active:scale-95"
+        className="group flex items-center gap-2.5 rounded-full border border-white/25 bg-[#236B79] px-4 py-3 text-sm font-semibold text-[#FAF7F3] shadow-lg shadow-[#252E30]/20 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#25D366] hover:bg-[#25D366] hover:text-white hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 active:scale-95"
       >
         <span className="relative flex h-2.5 w-2.5">
           {!shouldReduceMotion && (

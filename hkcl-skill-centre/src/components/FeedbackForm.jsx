@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Send, Star } from 'lucide-react';
-import { courses as staticCourses } from '../data/courses.js';
+import { fetchPublishedCourses } from '../services/courseService.js';
 import { apiRequest } from '../services/api.js';
 
 const MAX_MESSAGE = 500;
 
 export default function FeedbackForm() {
+  const [courseOptions, setCourseOptions] = useState([]);
   const [studentName, setStudentName] = useState('');
   const [course, setCourse] = useState('');
   const [rating, setRating] = useState(5);
@@ -15,6 +16,18 @@ export default function FeedbackForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedMessage, setSubmittedMessage] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublishedCourses().then((res) => {
+      if (!cancelled && Array.isArray(res?.courses)) {
+        setCourseOptions(res.courses);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const activeRating = hoveredRating || rating;
 
@@ -153,7 +166,7 @@ export default function FeedbackForm() {
               >
                 <option value="">Select a course…</option>
                 <option value="Typing Lab">Typing Lab (English / Hindi)</option>
-                {staticCourses.map((c) => (
+                {courseOptions.map((c) => (
                   <option key={c.slug} value={c.name}>
                     {c.name}
                   </option>

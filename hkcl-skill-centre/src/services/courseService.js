@@ -34,7 +34,7 @@ export async function fetchPublishedCourses() {
   }
 
   try {
-    const res = await apiRequest('/courses');
+    const res = await apiRequest('/courses', { cache: 'no-store' });
     if (!res?.success || !Array.isArray(res.courses)) {
       return {
         courses: [],
@@ -100,7 +100,7 @@ export async function fetchPublishedCourseBySlug(slug) {
   }
 
   try {
-    const res = await apiRequest(`/courses/${encodeURIComponent(slug)}`);
+    const res = await apiRequest(`/courses/${encodeURIComponent(slug)}`, { cache: 'no-store' });
     if (res?.success && res.course && res.course.published !== false) {
       return {
         course: res.course,

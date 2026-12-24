@@ -10,6 +10,33 @@ function cleanStrArray(val, maxItems = 8, maxLen = 200) {
   return val.map((item) => cleanStr(item, maxLen)).filter(Boolean).slice(0, maxItems);
 }
 
+const TRACK_VARIANTS = ['hs-cit', 'hcoc', 'typing'];
+
+function cleanSafeLink(val, max = 200) {
+  const s = cleanStr(val, max);
+  if (!s) return '';
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
+function cleanFeaturedTracks(val) {
+  if (!Array.isArray(val)) return [];
+  return val.slice(0, 3).map((item, idx) => {
+    const obj = item && typeof item === 'object' ? item : {};
+    const rawVariant = cleanStr(obj.variant, 20).toLowerCase();
+    const variant = TRACK_VARIANTS.includes(rawVariant) ? rawVariant : TRACK_VARIANTS[idx] || 'hs-cit';
+    return {
+      variant,
+      title: cleanStr(obj.title, 80),
+      text: cleanStr(obj.text, 240),
+      cta: cleanStr(obj.cta, 40),
+      to: cleanSafeLink(obj.to, 200),
+      points: cleanStrArray(obj.points, 6, 160),
+    };
+  });
+}
+
 export function pickPageContent(slug, body = {}) {
   if (slug === 'home') {
     return {
@@ -21,6 +48,7 @@ export function pickPageContent(slug, body = {}) {
       primaryCtaLabel: cleanStr(body.primaryCtaLabel, 60),
       secondaryCtaLabel: cleanStr(body.secondaryCtaLabel, 60),
       trustChips: cleanStrArray(body.trustChips, 5, 60),
+      featuredTracks: cleanFeaturedTracks(body.featuredTracks),
     };
   }
 

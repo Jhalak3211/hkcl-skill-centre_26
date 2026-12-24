@@ -12,8 +12,10 @@ import {
   StaggerItem,
   OverlapSection,
 } from '../components/MotionReveal.jsx';
-import { getRelatedCourses } from '../data/courses.js';
-import { fetchPublishedCourseBySlug } from '../services/courseService.js';
+import {
+  fetchPublishedCourseBySlug,
+  fetchPublishedCourses,
+} from '../services/courseService.js';
 import { getEnquiryProps, getTelHref } from '../utils/contact.js';
 import {
   getCategoryLabel,
@@ -73,17 +75,29 @@ export default function CourseDetails() {
   const { slug } = useParams();
   const { openEnquiry } = useEnquiryModal();
   const [course, setCourse] = useState(null);
+  const [related, setRelated] = useState([]);
   const [loadStatus, setLoadStatus] = useState('loading');
   const [loadError, setLoadError] = useState('');
+
+  const loadRelated = useCallback(async (currentCourse, isCancelled = () => false) => {
+    const allRes = await fetchPublishedCourses();
+    if (isCancelled() || !allRes?.courses) return;
+    const sameCategory = allRes.courses.filter(
+      (item) => item.slug !== currentCourse.slug && item.category === currentCourse.category
+    );
+    setRelated(sameCategory.slice(0, 3));
+  }, []);
 
   const loadCourse = useCallback(async () => {
     setLoadStatus('loading');
     setLoadError('');
     setCourse(null);
+    setRelated([]);
     const result = await fetchPublishedCourseBySlug(slug);
     if (result?.status === 'ok' && result.course) {
       setCourse(result.course);
       setLoadStatus('ok');
+      loadRelated(result.course);
     } else if (result?.status === 'not_found') {
       setCourse(null);
       setLoadStatus('not_found');
@@ -92,7 +106,7 @@ export default function CourseDetails() {
       setLoadError(result?.error || 'Unable to load course details right now.');
       setLoadStatus('error');
     }
-  }, [slug]);
+  }, [slug, loadRelated]);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,11 +114,13 @@ export default function CourseDetails() {
       setLoadStatus('loading');
       setLoadError('');
       setCourse(null);
+      setRelated([]);
       const result = await fetchPublishedCourseBySlug(slug);
       if (cancelled) return;
       if (result?.status === 'ok' && result.course) {
         setCourse(result.course);
         setLoadStatus('ok');
+        loadRelated(result.course, () => cancelled);
       } else if (result?.status === 'not_found') {
         setCourse(null);
         setLoadStatus('not_found');
@@ -117,7 +133,7 @@ export default function CourseDetails() {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, loadRelated]);
 
   if (loadStatus === 'loading') {
     return (
@@ -133,8 +149,11 @@ export default function CourseDetails() {
 
   const enquiry = getEnquiryProps(course);
   const tel = getTelHref();
-  const related = getRelatedCourses(course);
   const feeUnit = getFeeUnit(course);
+  const highlights = Array.isArray(course.highlights) ? course.highlights : [];
+  const learningObjectives = Array.isArray(course.learningObjectives) ? course.learningObjectives : [];
+  const syllabus = Array.isArray(course.syllabus) ? course.syllabus : [];
+  const outcomes = Array.isArray(course.outcomes) ? course.outcomes : [];
 
   const facts = [
     { label: 'Duration', value: getDurationText(course) },
@@ -189,12 +208,22 @@ export default function CourseDetails() {
       <OverlapSection surface="light">
       <Container className="grid gap-10 pt-10 pb-16 lg:grid-cols-[1.5fr_1fr] lg:gap-14 sm:pt-12 sm:pb-20">
         <ScrollReveal className="min-w-0 space-y-10">
+          {course.imageUrl && (
+            <div className="overflow-hidden rounded-3xl border border-[#252E30]/12 bg-[#FAF7F3]">
+              <img
+                src={course.imageUrl}
+                alt={course.name}
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </div>
+          )}
+
           <section aria-labelledby="overview-title">
             <h2 id="overview-title" className="text-2xl font-semibold text-[#252E30]">
               Overview
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#526063] sm:text-lg">
-              {course.description}
+              {course.description || course.summary}
             </p>
           </section>
 
@@ -215,15 +244,72 @@ export default function CourseDetails() {
             </dl>
           </section>
 
-          {course.highlights.length > 0 && (
+          {learningObjectives.length > 0 && (
+            <section aria-labelledby="objectives-title">
+              <h2 id="objectives-title" className="text-2xl font-semibold text-[#252E30]">
+                Learning objectives
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {learningObjectives.map((point) => (
+                  <li key={point} className="flex gap-3 text-[#252E30]/90">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E6F0F2] text-[#236B79]">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="leading-relaxed">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {syllabus.length > 0 && (
+            <section aria-labelledby="syllabus-title">
+              <h2 id="syllabus-title" className="text-2xl font-semibold text-[#252E30]">
+                Syllabus &amp; modules
+              </h2>
+              <ol className="mt-4 space-y-2.5">
+                {syllabus.map((item, idx) => (
+                  <li
+                    key={`${idx}-${item}`}
+                    className="flex items-start gap-3 rounded-2xl border border-[#252E30]/12 bg-[#FAF7F3] px-4 py-3 text-sm text-[#252E30] sm:text-base"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#236B79] text-xs font-semibold tabular-nums text-[#FAF7F3]">
+                      {idx + 1}
+                    </span>
+                    <span className="leading-relaxed">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {highlights.length > 0 && (
             <section aria-labelledby="includes-title">
               <h2 id="includes-title" className="text-2xl font-semibold text-[#252E30]">
                 What it includes
               </h2>
               <ul className="mt-4 space-y-3">
-                {course.highlights.map((point) => (
+                {highlights.map((point) => (
                   <li key={point} className="flex gap-3 text-[#252E30]/90">
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F4E9DF] text-[#236B79]">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="leading-relaxed">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {outcomes.length > 0 && (
+            <section aria-labelledby="outcomes-title">
+              <h2 id="outcomes-title" className="text-2xl font-semibold text-[#252E30]">
+                Learning outcomes
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {outcomes.map((point) => (
+                  <li key={point} className="flex gap-3 text-[#252E30]/90">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <span className="leading-relaxed">{point}</span>

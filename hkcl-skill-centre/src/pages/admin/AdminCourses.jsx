@@ -18,6 +18,8 @@ const EMPTY_FORM = {
   category: 'hcoc',
   displayGroup: 'other',
   displayOrder: 0,
+  imageUrl: '',
+  ctaLabel: '',
   duration: '',
   durationHint: '',
   durationMonths: '',
@@ -31,6 +33,9 @@ const EMPTY_FORM = {
   summary: '',
   description: '',
   highlightsText: '',
+  learningObjectivesText: '',
+  syllabusText: '',
+  outcomesText: '',
   notes: '',
   featured: false,
   published: true,
@@ -118,6 +123,8 @@ export default function AdminCourses() {
       category: course.category || 'hcoc',
       displayGroup: course.displayGroup || 'other',
       displayOrder: course.displayOrder ?? 0,
+      imageUrl: course.imageUrl || '',
+      ctaLabel: course.ctaLabel || '',
       duration: course.duration || '',
       durationHint: course.durationHint || '',
       durationMonths: course.durationMonths ?? '',
@@ -131,6 +138,11 @@ export default function AdminCourses() {
       summary: course.summary || '',
       description: course.description || '',
       highlightsText: Array.isArray(course.highlights) ? course.highlights.join('\n') : '',
+      learningObjectivesText: Array.isArray(course.learningObjectives)
+        ? course.learningObjectives.join('\n')
+        : '',
+      syllabusText: Array.isArray(course.syllabus) ? course.syllabus.join('\n') : '',
+      outcomesText: Array.isArray(course.outcomes) ? course.outcomes.join('\n') : '',
       notes: course.notes || '',
       featured: Boolean(course.featured),
       published: course.published !== false,
@@ -180,6 +192,12 @@ export default function AdminCourses() {
     setFormError('');
     setNotice('');
 
+    const splitLines = (val) =>
+      String(val || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
     const payload = {
       name: form.name.trim(),
       slug: form.slug.trim().toLowerCase(),
@@ -187,6 +205,8 @@ export default function AdminCourses() {
       category: form.category,
       displayGroup: form.displayGroup.trim() || 'other',
       displayOrder: Number(form.displayOrder) || 0,
+      imageUrl: form.imageUrl.trim(),
+      ctaLabel: form.ctaLabel.trim(),
       duration: form.duration.trim() || null,
       durationHint: form.durationHint.trim() || null,
       durationMonths: form.durationMonths === '' ? null : Number(form.durationMonths),
@@ -199,10 +219,10 @@ export default function AdminCourses() {
       certificate: form.certificate.trim() || null,
       summary: form.summary.trim(),
       description: form.description.trim(),
-      highlights: form.highlightsText
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean),
+      highlights: splitLines(form.highlightsText),
+      learningObjectives: splitLines(form.learningObjectivesText),
+      syllabus: splitLines(form.syllabusText),
+      outcomes: splitLines(form.outcomesText),
       notes: form.notes.trim() || null,
       featured: Boolean(form.featured),
       published: Boolean(form.published),
@@ -217,6 +237,13 @@ export default function AdminCourses() {
         body: JSON.stringify(payload),
       });
       if (!res?.success) throw new Error(res?.message || 'Unable to save course.');
+      if (res.course?._id) {
+        setCourses((prev) =>
+          editingId
+            ? prev.map((c) => (c._id === res.course._id ? res.course : c))
+            : [...prev, res.course]
+        );
+      }
       setEditorOpen(false);
       setIsDirty(false);
       setNotice(editingId ? 'Course updated successfully.' : 'Course created successfully.');
@@ -458,67 +485,127 @@ export default function AdminCourses() {
                 </div>
               )}
 
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Course Name *</label>
-                  <input required value={form.name} onChange={(e) => updateField('name', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Slug *</label>
-                  <input required value={form.slug} onChange={(e) => updateField('slug', e.target.value)} placeholder="e.g. hs-cit" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Category *</label>
-                  <select value={form.category} onChange={(e) => updateField('category', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm">
-                    {CATEGORY_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Display Order</label>
-                  <input type="number" min="0" value={form.displayOrder} onChange={(e) => updateField('displayOrder', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm tabular-nums" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Duration</label>
-                  <input value={form.duration} onChange={(e) => updateField('duration', e.target.value)} placeholder="e.g. 3 months" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Fee (INR)</label>
-                  <input type="number" min="0" value={form.fee} onChange={(e) => updateField('fee', e.target.value)} placeholder="e.g. 4500" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm tabular-nums" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Fee Unit</label>
-                  <input value={form.feeUnit} onChange={(e) => updateField('feeUnit', e.target.value)} placeholder="e.g. per course" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#252E30]">Eligibility</label>
-                  <input value={form.eligibility} onChange={(e) => updateField('eligibility', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#252E30]">Subtitle</label>
-                  <input value={form.subtitle} onChange={(e) => updateField('subtitle', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#252E30]">Summary</label>
-                  <textarea rows={2} value={form.summary} onChange={(e) => updateField('summary', e.target.value)} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#252E30]">Description</label>
-                  <textarea rows={3} value={form.description} onChange={(e) => updateField('description', e.target.value)} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#252E30]">Highlights (one per line)</label>
-                  <textarea rows={3} value={form.highlightsText} onChange={(e) => updateField('highlightsText', e.target.value)} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
-                </div>
-                <div className="flex items-center gap-6 sm:col-span-2">
+              <div className="mt-5 space-y-6">
+                {/* Basic Information */}
+                <fieldset className="grid gap-4 sm:grid-cols-2">
+                  <legend className="mb-3 w-full border-b border-[#252E30]/10 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#236B79] sm:col-span-2">
+                    Basic Information
+                  </legend>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Course Title *</label>
+                    <input required value={form.name} onChange={(e) => updateField('name', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Slug *</label>
+                    <input required value={form.slug} onChange={(e) => updateField('slug', e.target.value)} placeholder="e.g. hs-cit" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Category *</label>
+                    <select value={form.category} onChange={(e) => updateField('category', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm">
+                      {CATEGORY_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Display Group</label>
+                    <input value={form.displayGroup} onChange={(e) => updateField('displayGroup', e.target.value)} placeholder="e.g. hscit, accounting, design, other" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Display Order</label>
+                    <input type="number" min="0" value={form.displayOrder} onChange={(e) => updateField('displayOrder', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm tabular-nums" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Duration</label>
+                    <input value={form.duration} onChange={(e) => updateField('duration', e.target.value)} placeholder="e.g. 3 months" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Fee (INR)</label>
+                    <input type="number" min="0" value={form.fee} onChange={(e) => updateField('fee', e.target.value)} placeholder="e.g. 4500" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm tabular-nums" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Fee Unit</label>
+                    <input value={form.feeUnit} onChange={(e) => updateField('feeUnit', e.target.value)} placeholder="e.g. per course" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Card Thumbnail / Image URL (optional)</label>
+                    <input value={form.imageUrl} onChange={(e) => updateField('imageUrl', e.target.value)} placeholder="https://... or /images/... (leave blank for default illustration)" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Card Button Text</label>
+                    <input value={form.ctaLabel} onChange={(e) => updateField('ctaLabel', e.target.value)} placeholder="View Details" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Subtitle</label>
+                    <input value={form.subtitle} onChange={(e) => updateField('subtitle', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Short Description (shown on course cards)</label>
+                    <textarea rows={2} value={form.summary} onChange={(e) => updateField('summary', e.target.value)} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                  </div>
+                </fieldset>
+
+                {/* Course Details */}
+                <fieldset className="grid gap-4 sm:grid-cols-2">
+                  <legend className="mb-3 w-full border-b border-[#252E30]/10 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#236B79] sm:col-span-2">
+                    Course Details Page
+                  </legend>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Eligibility</label>
+                    <input value={form.eligibility} onChange={(e) => updateField('eligibility', e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Certificate</label>
+                    <input value={form.certificate} onChange={(e) => updateField('certificate', e.target.value)} placeholder="e.g. HKCL / HSBTE Certified" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Suitable For (Audience)</label>
+                    <input value={form.audience} onChange={(e) => updateField('audience', e.target.value)} placeholder="e.g. Students, job seekers" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#252E30]">Language</label>
+                    <input value={form.language} onChange={(e) => updateField('language', e.target.value)} placeholder="e.g. English & Hindi" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Mode</label>
+                    <input value={form.mode} onChange={(e) => updateField('mode', e.target.value)} placeholder="e.g. Offline practical lab sessions" className="mt-1 min-h-10 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Full Description (Overview)</label>
+                    <textarea rows={3} value={form.description} onChange={(e) => updateField('description', e.target.value)} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">What It Includes / Highlights (one per line)</label>
+                    <textarea rows={3} value={form.highlightsText} onChange={(e) => updateField('highlightsText', e.target.value)} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Learning Objectives (one per line)</label>
+                    <textarea rows={3} value={form.learningObjectivesText} onChange={(e) => updateField('learningObjectivesText', e.target.value)} placeholder="Optional — hidden when blank" className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Syllabus / Modules (one per line)</label>
+                    <textarea rows={4} value={form.syllabusText} onChange={(e) => updateField('syllabusText', e.target.value)} placeholder="Optional — rendered as numbered modules when filled" className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Learning Outcomes (one per line)</label>
+                    <textarea rows={3} value={form.outcomesText} onChange={(e) => updateField('outcomesText', e.target.value)} placeholder="Optional — hidden when blank" className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#252E30]">Additional Note (optional callout box)</label>
+                    <textarea rows={2} value={form.notes} onChange={(e) => updateField('notes', e.target.value)} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                  </div>
+                </fieldset>
+
+                {/* Visibility */}
+                <fieldset className="flex flex-wrap items-center gap-6 border-t border-[#252E30]/10 pt-4">
+                  <legend className="sr-only">Visibility</legend>
                   <label className="inline-flex items-center gap-2 text-sm text-[#252E30]">
                     <input type="checkbox" checked={form.published} onChange={(e) => updateField('published', e.target.checked)} />
-                    Published
+                    Published (visible on website)
                   </label>
                   <label className="inline-flex items-center gap-2 text-sm text-[#252E30]">
                     <input type="checkbox" checked={form.featured} onChange={(e) => updateField('featured', e.target.checked)} />
                     Featured
                   </label>
-                </div>
+                </fieldset>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#252E30]/10 pt-4">

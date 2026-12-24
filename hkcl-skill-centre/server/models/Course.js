@@ -117,6 +117,30 @@ const courseSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    imageUrl: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
+    },
+    ctaLabel: {
+      type: String,
+      trim: true,
+      maxlength: 60,
+      default: '',
+    },
+    learningObjectives: {
+      type: [String],
+      default: [],
+    },
+    syllabus: {
+      type: [String],
+      default: [],
+    },
+    outcomes: {
+      type: [String],
+      default: [],
+    },
     notes: {
       type: String,
       trim: true,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Send, Phone } from 'lucide-react';
 import { submitEnquiry } from '../services/enquiryService.js';
-import { courses } from '../data/courses.js';
+import { fetchPublishedCourses } from '../services/courseService.js';
 import { siteConfig } from '../data/siteConfig.js';
 import { WhatsAppIcon } from './SocialIcons.jsx';
 
@@ -23,9 +23,22 @@ export default function EnquiryForm({
     message: '',
   });
 
+  const [courseOptions, setCourseOptions] = useState([]);
   const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = useState('');
   const [submissionResult, setSubmissionResult] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublishedCourses().then((res) => {
+      if (!cancelled && Array.isArray(res?.courses)) {
+        setCourseOptions(res.courses);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     setFormData((prev) => ({
@@ -231,7 +244,7 @@ export default function EnquiryForm({
             className={inputClass}
           >
             <option value="">General Enquiry / Select Course</option>
-            {courses.map((c) => (
+            {courseOptions.map((c) => (
               <option key={c.slug} value={c.name}>
                 {c.name}
               </option>

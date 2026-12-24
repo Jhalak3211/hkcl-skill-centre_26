@@ -185,14 +185,16 @@ export default function HomeTrackFlipCard({ track }) {
               </button>
             </div>
 
-            <ul className="mt-4 space-y-2.5 text-sm leading-snug text-[#252E30]/90">
-              {track.points.map((point) => (
-                <li key={point} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#236B79]" aria-hidden="true" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+            {Array.isArray(track.points) && track.points.length > 0 && (
+              <ul className="mt-4 space-y-2.5 text-sm leading-snug text-[#252E30]/90">
+                {track.points.map((point, idx) => (
+                  <li key={`${idx}-${point}`} className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#236B79]" aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="pt-4" onClick={(e) => e.stopPropagation()}>
