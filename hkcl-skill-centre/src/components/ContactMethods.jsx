@@ -1,13 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig.js';
 import { FadeInStagger, FadeInItem } from './MotionReveal.jsx';
 import {
-  getAddressLines,
-  getMailtoHref,
-  getMapsHref,
-  getTelHref,
-  getWhatsAppHref,
-} from '../utils/contact.js';
+  fetchPublicSiteSettings,
+  getFallbackSiteSettings,
+} from '../services/siteSettingsService.js';
 
 const rowClass =
   'group flex min-h-14 items-start gap-4 rounded-2xl border border-[#252E30]/15 bg-[#FAF7F3] p-4.5 transition-all duration-300';
@@ -22,15 +20,58 @@ function IconBadge({ icon: Icon }) {
 }
 
 /**
- * Lists every contact method that is configured in siteConfig.js.
+ * Lists every contact method from live SiteSettings (falling back to siteConfig.js).
  */
 export default function ContactMethods({ showHours = true }) {
-  const { contact, hours } = siteConfig;
-  const tel = getTelHref();
-  const whatsapp = getWhatsAppHref('Hi, I would like to know more about your courses.');
-  const mailto = getMailtoHref('Course enquiry');
-  const maps = getMapsHref();
-  const addressLines = getAddressLines();
+  const [settings, setSettings] = useState(getFallbackSiteSettings);
+  const { hours } = siteConfig;
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = (force = false) => {
+      fetchPublicSiteSettings({ force }).then((data) => {
+        if (!cancelled && data) setSettings(data);
+      });
+    };
+    load(false);
+    const onUpdated = () => load(true);
+    window.addEventListener('hkcl:settings-updated', onUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('hkcl:settings-updated', onUpdated);
+    };
+  }, []);
+
+  const contact = settings.contact || {};
+  const tel = contact.phoneE164
+    ? `tel:${contact.phoneE164.replace(/\s+/g, '')}`
+    : contact.phoneDisplay
+    ? `tel:${contact.phoneDisplay.replace(/\s+/g, '')}`
+    : '';
+  const waDigits = String(contact.whatsappNumber || '').replace(/\D/g, '');
+  const whatsapp = waDigits
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent('Hi, I would like to know more about your courses.')}`
+    : '';
+  const mailto = contact.email
+    ? `mailto:${contact.email}?subject=${encodeURIComponent('Course enquiry')}`
+    : '';
+
+  const addressLines = Array.isArray(contact.addressLines) && contact.addressLines.length > 0
+    ? contact.addressLines
+    : [contact.city, contact.state, contact.postalCode].filter(Boolean);
+
+  const mapsQuery = [
+    ...(Array.isArray(contact.addressLines) ? contact.addressLines : []),
+    contact.city,
+    contact.state,
+    contact.postalCode,
+    contact.country,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const maps = mapsQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
+    : '';
 
   return (
     <FadeInStagger className="space-y-3" as="ul">
