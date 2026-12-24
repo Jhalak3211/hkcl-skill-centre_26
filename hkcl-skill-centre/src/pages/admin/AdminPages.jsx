@@ -4,6 +4,31 @@ import Seo from '../../components/Seo.jsx';
 import AdminLayout from '../../components/admin/AdminLayout.jsx';
 import { useAdminAuth } from '../../context/AdminAuthContext.jsx';
 import { apiRequest } from '../../services/api.js';
+import {
+  DEFAULT_EXPERIENCE_BANNER,
+  EXPERIENCE_BANNER_ICON_OPTIONS,
+} from '../../data/experienceBanner.js';
+
+const BANNER_CARD_LABELS = [
+  'Card 1 — Experience',
+  'Card 2 — Students Trained',
+  'Card 3 — Skill Development',
+];
+
+const EMPTY_BANNER = {
+  heading: DEFAULT_EXPERIENCE_BANNER.heading,
+  subheading: DEFAULT_EXPERIENCE_BANNER.subheading,
+  cards: DEFAULT_EXPERIENCE_BANNER.cards.map((c) => ({
+    type: c.type,
+    value: c.value === null || c.value === undefined ? '' : String(c.value),
+    prefix: c.prefix || '',
+    suffix: c.suffix || '',
+    heading: c.heading || '',
+    description: c.description || '',
+    icon: c.icon || 'Award',
+    visible: c.visible !== false,
+  })),
+};
 
 const DEFAULT_TRACK_META = [
   { variant: 'hs-cit', label: 'Card 1 — HS-CIT' },
@@ -28,6 +53,7 @@ const EMPTY_HOME = {
   primaryCtaLabel: '',
   secondaryCtaLabel: '',
   trustChipsText: '',
+  experienceBanner: EMPTY_BANNER,
   featuredTracks: EMPTY_TRACKS,
 };
 
@@ -57,6 +83,41 @@ function fromApi(slug, content) {
       };
     });
 
+    const savedBanner = c.experienceBanner && typeof c.experienceBanner === 'object' ? c.experienceBanner : {};
+    const savedBannerCards = Array.isArray(savedBanner.cards) ? savedBanner.cards : [];
+    const experienceBanner = {
+      heading: typeof savedBanner.heading === 'string' && savedBanner.heading.trim() ? savedBanner.heading : DEFAULT_EXPERIENCE_BANNER.heading,
+      subheading: typeof savedBanner.subheading === 'string' && savedBanner.subheading.trim() ? savedBanner.subheading : DEFAULT_EXPERIENCE_BANNER.subheading,
+      cards: DEFAULT_EXPERIENCE_BANNER.cards.map((fallback, idx) => {
+        const card = savedBannerCards[idx];
+        if (!card || typeof card !== 'object') {
+          return {
+            type: fallback.type,
+            value: fallback.value === null || fallback.value === undefined ? '' : String(fallback.value),
+            prefix: fallback.prefix || '',
+            suffix: fallback.suffix || '',
+            heading: fallback.heading || '',
+            description: fallback.description || '',
+            icon: fallback.icon || 'Award',
+            visible: fallback.visible !== false,
+          };
+        }
+        return {
+          type: card.type === 'number' || card.type === 'static' ? card.type : fallback.type,
+          value:
+            card.type === 'number' && card.value !== null && card.value !== undefined && card.value !== ''
+              ? String(card.value)
+              : '',
+          prefix: typeof card.prefix === 'string' ? card.prefix : fallback.prefix,
+          suffix: typeof card.suffix === 'string' ? card.suffix : fallback.suffix,
+          heading: typeof card.heading === 'string' ? card.heading : fallback.heading,
+          description: typeof card.description === 'string' ? card.description : fallback.description,
+          icon: typeof card.icon === 'string' && card.icon ? card.icon : fallback.icon,
+          visible: typeof card.visible === 'boolean' ? card.visible : true,
+        };
+      }),
+    };
+
     return {
       headlineLine1: c.headlineLine1 || '',
       headlineLine2: c.headlineLine2 || '',
@@ -65,6 +126,7 @@ function fromApi(slug, content) {
       primaryCtaLabel: c.primaryCtaLabel || '',
       secondaryCtaLabel: c.secondaryCtaLabel || '',
       trustChipsText: Array.isArray(c.trustChips) ? c.trustChips.join('\n') : '',
+      experienceBanner,
       featuredTracks,
     };
   }
@@ -136,6 +198,27 @@ export default function AdminPages() {
               .split('\n')
               .map((line) => line.trim())
               .filter(Boolean),
+            experienceBanner: {
+              heading: String(form.experienceBanner?.heading || '').trim(),
+              subheading: String(form.experienceBanner?.subheading || '').trim(),
+              cards: (form.experienceBanner?.cards || EMPTY_BANNER.cards).map((card, idx) => {
+                const rawVal = String(card.value ?? '').trim();
+                const parsedVal =
+                  card.type === 'number' && rawVal !== '' && Number.isFinite(Number(rawVal)) && Number(rawVal) >= 0
+                    ? Number(rawVal)
+                    : null;
+                return {
+                  type: card.type === 'number' || card.type === 'static' ? card.type : DEFAULT_EXPERIENCE_BANNER.cards[idx].type,
+                  value: card.type === 'number' ? parsedVal : null,
+                  prefix: String(card.prefix || '').trim(),
+                  suffix: String(card.suffix || '').trim(),
+                  heading: String(card.heading || '').trim(),
+                  description: String(card.description || '').trim(),
+                  icon: String(card.icon || DEFAULT_EXPERIENCE_BANNER.cards[idx].icon).trim(),
+                  visible: typeof card.visible === 'boolean' ? card.visible : true,
+                };
+              }),
+            },
             featuredTracks: (form.featuredTracks || EMPTY_TRACKS).map((t, idx) => ({
               variant: t.variant || DEFAULT_TRACK_META[idx].variant,
               title: (t.title || '').trim(),
@@ -271,6 +354,184 @@ export default function AdminPages() {
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-[#252E30]">Trust Chips (one per line — first 3 shown under Hero buttons)</label>
                   <textarea rows={3} value={form.trustChipsText} onChange={(e) => setForm((p) => ({ ...p, trustChipsText: e.target.value }))} className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] p-3 text-sm" />
+                </div>
+
+                {/* Experience & Achievement Banner */}
+                <div className="mt-4 space-y-4 border-t border-[#252E30]/10 pt-5 sm:col-span-2">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-[#252E30]">
+                      Experience &amp; Achievement Banner
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[#526063]">
+                      Edit the banner heading, supporting text, and the 3 achievement cards below the homepage hero. Leave Target # empty for unconfigured stats.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#252E30]">Banner Heading</label>
+                      <input
+                        maxLength={120}
+                        value={form.experienceBanner?.heading ?? ''}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            experienceBanner: { ...(prev.experienceBanner || EMPTY_BANNER), heading: e.target.value },
+                          }))
+                        }
+                        placeholder={DEFAULT_EXPERIENCE_BANNER.heading}
+                        className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#252E30]">Supporting Text</label>
+                      <input
+                        maxLength={240}
+                        value={form.experienceBanner?.subheading ?? ''}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            experienceBanner: { ...(prev.experienceBanner || EMPTY_BANNER), subheading: e.target.value },
+                          }))
+                        }
+                        placeholder={DEFAULT_EXPERIENCE_BANNER.subheading}
+                        className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-[#FAF7F3] px-3 text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 lg:grid-cols-3">
+                    {(form.experienceBanner?.cards || EMPTY_BANNER.cards).map((card, idx) => {
+                      const updateCard = (field, value) => {
+                        setForm((prev) => {
+                          const banner = prev.experienceBanner || EMPTY_BANNER;
+                          const nextCards = (banner.cards || EMPTY_BANNER.cards).map((item, i) =>
+                            i === idx ? { ...item, [field]: value } : item
+                          );
+                          return {
+                            ...prev,
+                            experienceBanner: { ...banner, cards: nextCards },
+                          };
+                        });
+                      };
+
+                      const isNumber = card.type === 'number';
+
+                      return (
+                        <div
+                          key={BANNER_CARD_LABELS[idx] || idx}
+                          className={`space-y-3 rounded-xl border p-4 transition-opacity ${
+                            card.visible !== false
+                              ? 'border-[#252E30]/14 bg-[#FAF7F3]/70'
+                              : 'border-dashed border-[#252E30]/20 bg-[#FAF7F3]/40 opacity-75'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[#236B79]">
+                              {BANNER_CARD_LABELS[idx] || `Card ${idx + 1}`}
+                            </p>
+                            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#252E30]">
+                              <input
+                                type="checkbox"
+                                checked={card.visible !== false}
+                                onChange={(e) => updateCard('visible', e.target.checked)}
+                                className="h-3.5 w-3.5 rounded border-[#252E30]/30 accent-[#236B79]"
+                              />
+                              <span>{card.visible !== false ? 'Shown' : 'Hidden'}</span>
+                            </label>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-[#252E30]">Card Type</label>
+                              <select
+                                value={card.type}
+                                onChange={(e) => updateCard('type', e.target.value)}
+                                className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2 text-xs"
+                              >
+                                <option value="number">Animated Number</option>
+                                <option value="static">Static Label</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-[#252E30]">Icon</label>
+                              <select
+                                value={card.icon}
+                                onChange={(e) => updateCard('icon', e.target.value)}
+                                className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2 text-xs"
+                              >
+                                {EXPERIENCE_BANNER_ICON_OPTIONS.map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          {isNumber && (
+                            <div className="grid grid-cols-3 gap-2">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#252E30]">Prefix</label>
+                                <input
+                                  maxLength={10}
+                                  value={card.prefix}
+                                  onChange={(e) => updateCard('prefix', e.target.value)}
+                                  placeholder="~"
+                                  className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2 text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#252E30]">Target #</label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  value={card.value}
+                                  onChange={(e) => updateCard('value', e.target.value)}
+                                  placeholder="Empty"
+                                  className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2 text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#252E30]">Suffix</label>
+                                <input
+                                  maxLength={10}
+                                  value={card.suffix}
+                                  onChange={(e) => updateCard('suffix', e.target.value)}
+                                  placeholder="+"
+                                  className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2 text-xs"
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#252E30]">Heading</label>
+                            <input
+                              maxLength={80}
+                              value={card.heading}
+                              onChange={(e) => updateCard('heading', e.target.value)}
+                              placeholder={DEFAULT_EXPERIENCE_BANNER.cards[idx]?.heading || 'Heading'}
+                              className="mt-1 min-h-9 w-full rounded-lg border border-[#252E30]/20 bg-white px-2.5 text-xs"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#252E30]">Description</label>
+                            <textarea
+                              rows={2}
+                              maxLength={200}
+                              value={card.description}
+                              onChange={(e) => updateCard('description', e.target.value)}
+                              placeholder={DEFAULT_EXPERIENCE_BANNER.cards[idx]?.description || 'Short description'}
+                              className="mt-1 w-full rounded-lg border border-[#252E30]/20 bg-white p-2 text-xs"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Homepage Cards (3 Flip Cards) */}

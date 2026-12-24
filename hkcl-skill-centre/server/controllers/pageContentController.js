@@ -11,6 +11,56 @@ function cleanStrArray(val, maxItems = 8, maxLen = 200) {
 }
 
 const TRACK_VARIANTS = ['hs-cit', 'hcoc', 'typing'];
+const BANNER_CARD_TYPES = ['number', 'static'];
+const BANNER_ICONS = [
+  'Award',
+  'UsersRound',
+  'ShieldCheck',
+  'GraduationCap',
+  'Star',
+  'MonitorPlay',
+  'CalendarCheck',
+  'BriefcaseBusiness',
+  'Keyboard',
+  'PhoneCall',
+];
+
+function cleanBannerNumber(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const num = Number(val);
+  if (!Number.isFinite(num) || num < 0 || num > 100000000) return null;
+  return num;
+}
+
+function cleanExperienceBanner(val) {
+  if (!val || typeof val !== 'object') return null;
+  const defaultIcons = ['Award', 'UsersRound', 'ShieldCheck'];
+  const rawCards = Array.isArray(val.cards) ? val.cards : [];
+  const cards = rawCards.slice(0, 3).map((item, idx) => {
+    const obj = item && typeof item === 'object' ? item : {};
+    const rawType = cleanStr(obj.type, 20).toLowerCase();
+    const type = BANNER_CARD_TYPES.includes(rawType) ? rawType : 'static';
+    const rawIcon = cleanStr(obj.icon, 40);
+    const icon = BANNER_ICONS.includes(rawIcon) ? rawIcon : defaultIcons[idx] || 'Award';
+    const value = type === 'number' ? cleanBannerNumber(obj.value) : null;
+    return {
+      type,
+      value,
+      prefix: cleanStr(obj.prefix, 10),
+      suffix: cleanStr(obj.suffix, 10),
+      heading: cleanStr(obj.heading, 80),
+      description: cleanStr(obj.description, 200),
+      icon,
+      visible: typeof obj.visible === 'boolean' ? obj.visible : true,
+    };
+  });
+
+  return {
+    heading: cleanStr(val.heading, 120),
+    subheading: cleanStr(val.subheading, 240),
+    cards,
+  };
+}
 
 function cleanSafeLink(val, max = 200) {
   const s = cleanStr(val, max);
@@ -39,7 +89,7 @@ function cleanFeaturedTracks(val) {
 
 export function pickPageContent(slug, body = {}) {
   if (slug === 'home') {
-    return {
+    const result = {
       eyebrow: cleanStr(body.eyebrow, 120),
       headlineLine1: cleanStr(body.headlineLine1, 120),
       headlineLine2: cleanStr(body.headlineLine2, 120),
@@ -50,6 +100,11 @@ export function pickPageContent(slug, body = {}) {
       trustChips: cleanStrArray(body.trustChips, 5, 60),
       featuredTracks: cleanFeaturedTracks(body.featuredTracks),
     };
+    const cleanedBanner = cleanExperienceBanner(body.experienceBanner);
+    if (cleanedBanner) {
+      result.experienceBanner = cleanedBanner;
+    }
+    return result;
   }
 
   if (slug === 'about') {
@@ -137,7 +192,17 @@ export async function upsertAdminPage(req, res) {
       return res.status(400).json({ success: false, message: 'Invalid page slug.' });
     }
 
-    const content = pickPageContent(slug, req.body?.content || req.body || {});
+    const incomingContent = pickPageContent(slug, req.body?.content || req.body || {});
+    let content = incomingContent;
+    if (slug === 'home' && !('experienceBanner' in incomingContent)) {
+      const existing = await PageContent.findOne({ slug }).lean();
+      if (existing?.content?.experienceBanner) {
+        content = {
+          ...incomingContent,
+          experienceBanner: existing.content.experienceBanner,
+        };
+      }
+    }
     const updated = await PageContent.findOneAndUpdate(
       { slug },
       { $set: { content }, $setOnInsert: { slug } },

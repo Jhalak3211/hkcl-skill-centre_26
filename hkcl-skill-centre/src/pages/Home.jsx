@@ -5,13 +5,11 @@ import {
   ArrowRight,
   BookOpenCheck,
   BriefcaseBusiness,
-  CalendarCheck,
   Keyboard,
   Languages,
   MapPin,
   MonitorPlay,
   Phone,
-  PhoneCall,
 } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Container from '../components/Container.jsx';
@@ -32,6 +30,7 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { apiRequest } from '../services/api.js';
 import { fetchPublicSiteSettings } from '../services/siteSettingsService.js';
 import HomeTrackFlipCard from '../components/HomeTrackFlipCard.jsx';
+import CountUp from '../components/CountUp.jsx';
 import {
   HeroLearnerIllustration,
   SyllabusStudyIllustration,
@@ -39,6 +38,10 @@ import {
 import { hcocSectors } from '../data/courses.js';
 import { previewFaqs } from '../data/faqs.js';
 import { siteConfig } from '../data/siteConfig.js';
+import {
+  EXPERIENCE_BANNER_ICONS,
+  resolveExperienceBanner,
+} from '../data/experienceBanner.js';
 import { getTelHref } from '../utils/contact.js';
 
 const editorialEase = [0.22, 1, 0.36, 1];
@@ -46,33 +49,6 @@ const editorialEase = [0.22, 1, 0.36, 1];
 // Set to true only after the 3.5s entrance completes so StrictMode double-mounts
 // never cancel it, while internal route returns stay snappy.
 let hasPlayedHomeEntrance = false;
-
-const heroHighlights = [
-  {
-    dotColor: 'bg-[#31869B]',
-    metric: 'Batch Open',
-    hiMetric: 'Batch Open',
-    text: 'Current batch enrollment for MS Office, accounting, design, and typing tracks.',
-    hiText: 'MS Office, accounting, design, aur typing ke liye current batch enrollment open hai.',
-    icon: CalendarCheck,
-  },
-  {
-    dotColor: 'bg-[#D1B8AB]',
-    metric: 'Demo Class',
-    hiMetric: 'Demo Class',
-    text: 'Book a practical lab demo class to experience teaching before enrolling.',
-    hiText: 'Admission se pehle lab demo class book karein aur teaching style dekhein.',
-    icon: MonitorPlay,
-  },
-  {
-    dotColor: 'bg-[#236B79]',
-    metric: 'Callback',
-    hiMetric: 'Callback',
-    text: 'Direct callback support from our Sirsa desk for batch timings and fees.',
-    hiText: 'Batch timings aur fees ke liye Sirsa desk se seedha callback support lein.',
-    icon: PhoneCall,
-  },
-];
 
 const syllabusSteps = [
   {
@@ -275,6 +251,15 @@ export default function Home() {
     useCms && Array.isArray(cmsHome.trustChips) && cmsHome.trustChips.length > 0
       ? cmsHome.trustChips.map((label) => ({ en: label, hi: label }))
       : trustChips;
+
+  const experienceBanner = resolveExperienceBanner(cmsHome?.experienceBanner);
+  const visibleBannerCards = experienceBanner.cards.filter((card) => card.visible !== false);
+  const bannerGridCols =
+    visibleBannerCards.length === 1
+      ? 'md:grid-cols-1'
+      : visibleBannerCards.length === 2
+        ? 'md:grid-cols-2'
+        : 'md:grid-cols-3';
 
   const displayTracks = featuredTracks.map((fallback, idx) => {
     const saved =
@@ -499,49 +484,117 @@ export default function Home() {
 
       {/* ── INCOMING OVERLAPPING SECTION SHEET ──────────────────────────── */}
       <div className="relative z-20 -mt-10 rounded-t-[2.25rem] border-t border-[#252E30]/12 bg-[#FAF7F3] shadow-[0_-18px_45px_-16px_rgba(37,46,48,0.2)] sm:-mt-14 sm:rounded-t-[2.75rem] lg:-mt-20">
-        {/* ── CREAM HIGHLIGHTS PANEL (2200-3200ms) ──────────────────────── */}
-        <section aria-label="Centre highlights" className="pt-8 sm:pt-10 lg:pt-12">
-        <Container>
-          <motion.div
-            initial={animateFull ? { opacity: 0, y: 28 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 2.2, ease: editorialEase }}
-          >
-            <div className="editorial-cream-panel rounded-[2rem] p-6 shadow-[0_20px_45px_-18px_rgba(37,46,48,0.16)] sm:p-8 lg:p-10">
-              <div className="grid gap-6 md:grid-cols-3 md:gap-8">
-                {heroHighlights.map((item, idx) => {
-                  const Icon = item.icon;
-                  return (
-                    <motion.div
-                      key={item.metric}
-                      initial={animateFull ? { opacity: 0, y: 16 } : false}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.6,
-                        delay: 2.45 + idx * 0.18,
-                        ease: editorialEase,
-                      }}
-                      className="flex min-h-[96px] flex-col justify-between"
+        {/* ── PROMOTIONAL EXPERIENCE BANNER (CMS editable) ───────────────── */}
+        {visibleBannerCards.length > 0 && (
+          <section aria-labelledby="experience-banner-title" className="pt-8 sm:pt-10 lg:pt-12">
+            <Container>
+              <motion.div
+                initial={animateFull ? { opacity: 0, y: 28 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 2.2, ease: editorialEase }}
+              >
+                <div className="editorial-cream-panel rounded-[2rem] p-6 shadow-[0_20px_45px_-18px_rgba(37,46,48,0.14)] sm:p-8 lg:p-10">
+                  {/* Banner Header */}
+                  <div className="max-w-2xl">
+                    <h2
+                      id="experience-banner-title"
+                      className="font-display text-2xl font-semibold tracking-tight text-[#252E30] sm:text-3xl"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-[#236B79]">
-                          <Icon className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                        <p className="font-display text-xl font-semibold tracking-tight text-[#252E30] sm:text-2xl">
-                          {t(item.metric, item.hiMetric)}
-                        </p>
-                      </div>
-                      <p className="mt-2 text-sm leading-relaxed text-[#526063]">
-                        {t(item.text, item.hiText)}
-                      </p>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          </motion.div>
-        </Container>
-      </section>
+                      {experienceBanner.heading}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#526063] sm:text-base">
+                      {experienceBanner.subheading}
+                    </p>
+                  </div>
+
+                  {/* Subtle theme divider */}
+                  <div
+                    aria-hidden="true"
+                    className="my-6 h-px w-full bg-[#252E30]/10 sm:my-7"
+                  />
+
+                  {/* Dynamic Achievement Cards */}
+                  <div className={`grid gap-4 sm:gap-5 ${bannerGridCols}`}>
+                    {visibleBannerCards.map((card, idx) => {
+                      const Icon =
+                        EXPERIENCE_BANNER_ICONS[card.icon] || EXPERIENCE_BANNER_ICONS.Award;
+                      const showCounter = card.type === 'number' && card.value !== null;
+                      const isFeatured = idx === 1 && showCounter;
+                      const counterVariant =
+                        isFeatured || (showCounter && card.value >= 1000) ? 'odometer' : 'rise';
+                      const cardAccent = isFeatured
+                        ? 'border-[#31869B]/22 shadow-[0_8px_22px_-12px_rgba(35,107,121,0.16)] hover:shadow-[0_14px_30px_-14px_rgba(35,107,121,0.22)]'
+                        : 'border-[#252E30]/10 shadow-[0_8px_22px_-12px_rgba(37,46,48,0.12)] hover:shadow-[0_14px_30px_-14px_rgba(35,107,121,0.18)]';
+                      const iconAccent = isFeatured
+                        ? 'border-[#31869B]/20 bg-[#E6F0F2] text-[#236B79]'
+                        : card.type === 'static'
+                          ? 'border-[#D1B8AB]/60 bg-[#F4E9DF]/80 text-[#236B79]'
+                          : 'border-[#236B79]/15 bg-[#F2F7F8] text-[#236B79]';
+                      const numberColor = isFeatured ? 'text-[#31869B]' : 'text-[#236B79]';
+
+                      return (
+                        <motion.div
+                          key={`${card.heading}-${idx}`}
+                          initial={animateFull ? { opacity: 0, y: 16 } : false}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.6,
+                            delay: 2.35 + idx * 0.15,
+                            ease: editorialEase,
+                          }}
+                          className={`flex flex-col justify-between rounded-2xl border bg-[#FAF7F3] p-5 transition-shadow duration-300 sm:p-6 ${cardAccent}`}
+                        >
+                          <div>
+                            {showCounter ? (
+                              <>
+                                <div className="flex items-center justify-between gap-3">
+                                  <p
+                                    className={`font-display text-4xl font-semibold leading-none tracking-tight sm:text-[2.75rem] ${numberColor}`}
+                                  >
+                                    <CountUp
+                                      key={`${card.value}-${card.prefix}-${card.suffix}-${counterVariant}`}
+                                      value={card.value}
+                                      prefix={card.prefix}
+                                      suffix={card.suffix}
+                                      duration={counterVariant === 'odometer' ? 1650 : 1500}
+                                      variant={counterVariant}
+                                    />
+                                  </p>
+                                  <span
+                                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border ${iconAccent}`}
+                                  >
+                                    <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                                  </span>
+                                </div>
+                                <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-[#252E30] sm:text-lg">
+                                  {card.heading}
+                                </h3>
+                              </>
+                            ) : (
+                              <>
+                                <span
+                                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border ${iconAccent}`}
+                                >
+                                  <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                                </span>
+                                <h3 className="mt-4 font-display text-base font-semibold leading-snug tracking-tight text-[#252E30] sm:text-lg">
+                                  {card.heading}
+                                </h3>
+                              </>
+                            )}
+                          </div>
+                          <p className="mt-2 text-sm leading-relaxed text-[#526063]">
+                            {card.description}
+                          </p>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.div>
+            </Container>
+          </section>
+        )}
 
       {/* ── ASYMMETRICAL SYLLABUS & APPROACH (Sticky Visual + Scrolling Text) */}
       <section aria-labelledby="intro-title" className="pt-16 sm:pt-20">
