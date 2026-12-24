@@ -77,18 +77,22 @@ export default function Footer() {
       label: 'Facebook',
       ariaLabel: 'Follow HKCL Skill Centre on Facebook (opens in new tab)',
       icon: FacebookIcon,
+      hoverClass: 'hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white',
     },
     {
       href: social.instagram,
       label: 'Instagram',
       ariaLabel: 'Follow HKCL Skill Centre on Instagram (opens in new tab)',
       icon: InstagramIcon,
+      hoverClass:
+        'hover:border-transparent hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white',
     },
     {
       href: social.whatsappChannel,
       label: 'WhatsApp Channel',
       ariaLabel: 'Join HKCL Skill Centre official WhatsApp Channel (opens in new tab)',
       icon: WhatsAppIcon,
+      hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white',
     },
     ...(social.youtube
       ? [
@@ -97,6 +101,7 @@ export default function Footer() {
             label: 'YouTube',
             ariaLabel: 'Subscribe to HKCL Skill Centre on YouTube (opens in new tab)',
             icon: YouTubeIcon,
+            hoverClass: 'hover:border-[#FF0000] hover:bg-[#FF0000] hover:text-white',
           },
         ]
       : []),
@@ -222,7 +227,7 @@ export default function Footer() {
 
             {socialLinks.length > 0 && (
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                {socialLinks.map(({ href, label, ariaLabel, icon: Icon }) => (
+                {socialLinks.map(({ href, label, ariaLabel, icon: Icon, hoverClass }) => (
                   <a
                     key={label}
                     href={href}
@@ -230,7 +235,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     aria-label={ariaLabel}
                     title={label}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FAF7F3] transition-all duration-200 hover:scale-105 hover:bg-[#F4E9DF] hover:text-[#252E30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF]"
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FAF7F3] transition-all duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4E9DF] ${hoverClass}`}
                   >
                     <Icon className="h-4 w-4" />
                   </a>

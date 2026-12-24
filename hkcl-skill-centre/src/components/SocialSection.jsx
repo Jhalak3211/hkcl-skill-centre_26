@@ -21,6 +21,8 @@ export default function SocialSection() {
       href: social.instagram,
       cta: 'Follow',
       icon: InstagramIcon,
+      hoverClass:
+        'group-hover:border-transparent group-hover:bg-gradient-to-tr group-hover:from-[#F58529] group-hover:via-[#DD2A7B] group-hover:to-[#8134AF] group-hover:text-white',
     },
     {
       id: 'facebook',
@@ -29,6 +31,7 @@ export default function SocialSection() {
       href: social.facebook,
       cta: 'Follow',
       icon: FacebookIcon,
+      hoverClass: 'group-hover:border-[#1877F2] group-hover:bg-[#1877F2] group-hover:text-white',
     },
     {
       id: 'whatsapp-channel',
@@ -37,6 +40,7 @@ export default function SocialSection() {
       href: social.whatsappChannel,
       cta: 'Join',
       icon: WhatsAppIcon,
+      hoverClass: 'group-hover:border-[#25D366] group-hover:bg-[#25D366] group-hover:text-white',
     },
     ...(social.youtube
       ? [
@@ -47,6 +51,7 @@ export default function SocialSection() {
             href: social.youtube,
             cta: 'Subscribe',
             icon: YouTubeIcon,
+            hoverClass: 'group-hover:border-[#FF0000] group-hover:bg-[#FF0000] group-hover:text-white',
           },
         ]
       : []),
@@ -78,7 +83,7 @@ export default function SocialSection() {
                     className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-200 hover:bg-[#F4E9DF]/70 sm:px-6 sm:py-5"
                   >
                     <div className="flex min-w-0 items-center gap-4">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#252E30]/12 bg-[#F4E9DF] text-[#236B79] transition-colors duration-200 group-hover:bg-[#31869B] group-hover:text-white">
+                      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#252E30]/12 bg-[#F4E9DF] text-[#236B79] transition-all duration-200 ${ch.hoverClass}`}>
                         <Icon className="h-5 w-5" />
                       </span>
                       <div className="min-w-0">
