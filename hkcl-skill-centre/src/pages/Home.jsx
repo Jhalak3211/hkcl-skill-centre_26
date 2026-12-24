@@ -556,7 +556,8 @@ export default function Home() {
                                       value={card.value}
                                       prefix={card.prefix}
                                       suffix={card.suffix}
-                                      duration={counterVariant === 'odometer' ? 1650 : 1500}
+                                      duration={counterVariant === 'odometer' ? 1800 : 1500}
+                                      startDelay={animateFull ? 2450 + idx * 150 : 0}
                                       variant={counterVariant}
                                     />
                                   </p>

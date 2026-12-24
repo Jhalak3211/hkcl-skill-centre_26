@@ -15,7 +15,7 @@ function formatNumber(val, decimals) {
   });
 }
 
-function RollingDigit({ digit, isAnimating }) {
+function RollingDigit({ digit }) {
   const numericDigit = Number(digit);
   if (!Number.isInteger(numericDigit)) {
     return <span className="inline-block">{digit}</span>;
@@ -23,22 +23,19 @@ function RollingDigit({ digit, isAnimating }) {
 
   return (
     <span className="relative inline-block h-[1em] overflow-hidden align-baseline leading-none">
-      <motion.span
-        className="flex flex-col"
-        animate={{ y: `-${numericDigit * 10}%` }}
-        transition={
-          isAnimating
-            ? { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
-            : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }
-        }
-        style={{ willChange: 'transform' }}
+      <span
+        className="flex flex-col leading-none"
+        style={{
+          transform: `translate3d(0, -${numericDigit * 10}%, 0)`,
+          willChange: 'transform',
+        }}
       >
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
           <span key={n} className="block h-[1em] leading-none">
             {n}
           </span>
         ))}
-      </motion.span>
+      </span>
     </span>
   );
 }
@@ -48,11 +45,12 @@ export default function CountUp({
   prefix = '',
   suffix = '',
   duration = 1600,
+  startDelay = 0,
   variant = 'rise',
   className = '',
 }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.35 });
+  const isInView = useInView(ref, { once: true, amount: 0.1 });
   const shouldReduceMotion = useReducedMotion();
 
   const target = Number(value);
@@ -83,35 +81,46 @@ export default function CountUp({
 
     if (!isInView || hasStartedRef.current) return;
     hasStartedRef.current = true;
-    setIsAnimating(true);
 
     let frameId = null;
+    let delayTimer = null;
     let startTime = null;
 
-    const step = (timestamp) => {
-      if (startTime === null) startTime = timestamp;
-      const elapsed = timestamp - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Smooth cubic ease-out that settles crisply on the final value
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = eased * target;
+    const begin = () => {
+      setIsAnimating(true);
 
-      setDisplayValue(progress >= 1 ? target : current);
+      const step = (timestamp) => {
+        if (startTime === null) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Smooth cubic ease-out that settles crisply on the final value
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = eased * target;
 
-      if (progress < 1) {
-        frameId = window.requestAnimationFrame(step);
-      } else {
-        setIsAnimating(false);
-        setHasSettled(true);
-      }
+        setDisplayValue(progress >= 1 ? target : current);
+
+        if (progress < 1) {
+          frameId = window.requestAnimationFrame(step);
+        } else {
+          setIsAnimating(false);
+          setHasSettled(true);
+        }
+      };
+
+      frameId = window.requestAnimationFrame(step);
     };
 
-    frameId = window.requestAnimationFrame(step);
+    if (startDelay > 0) {
+      delayTimer = window.setTimeout(begin, startDelay);
+    } else {
+      begin();
+    }
 
     return () => {
+      if (delayTimer !== null) window.clearTimeout(delayTimer);
       if (frameId !== null) window.cancelAnimationFrame(frameId);
     };
-  }, [isInView, isValid, target, duration, shouldReduceMotion]);
+  }, [isInView, isValid, target, duration, startDelay, shouldReduceMotion]);
 
   if (!isValid) return null;
 
@@ -128,12 +137,7 @@ export default function CountUp({
       aria-label={`${prefix}${finalFormatted}${suffix}`}
       className={`relative inline-flex items-baseline tabular-nums ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className={`inline-flex items-baseline transition-colors duration-500 ${
-          isAnimating ? 'opacity-95' : 'opacity-100'
-        }`}
-      >
+      <span aria-hidden="true" className="inline-flex items-baseline">
         {prefix && <span className="inline-block">{prefix}</span>}
 
         {variant === 'odometer' && !shouldReduceMotion ? (
@@ -142,23 +146,11 @@ export default function CountUp({
               <RollingDigit
                 key={`${chars.length}-${idx}-${/\d/.test(char) ? 'd' : char}`}
                 digit={char}
-                isAnimating={isAnimating}
               />
             ))}
           </span>
         ) : (
-          <motion.span
-            className="inline-block"
-            initial={false}
-            animate={
-              isAnimating && !shouldReduceMotion
-                ? { y: [2, 0] }
-                : { y: 0 }
-            }
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {currentFormatted}
-          </motion.span>
+          <span className="inline-block">{currentFormatted}</span>
         )}
 
         {suffix && (
@@ -167,7 +159,7 @@ export default function CountUp({
             initial={false}
             animate={
               hasSettled && !shouldReduceMotion
-                ? { scale: [1, 1.08, 1] }
+                ? { scale: [1, 1.12, 1] }
                 : { scale: 1 }
             }
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -181,8 +173,8 @@ export default function CountUp({
       {!shouldReduceMotion && (
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-current transition-opacity duration-700 ${
-            isAnimating ? 'opacity-30' : 'opacity-0'
+          className={`pointer-events-none absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-current transition-opacity duration-500 ${
+            isAnimating ? 'opacity-35' : 'opacity-0'
           }`}
         />
       )}
